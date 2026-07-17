@@ -39,19 +39,18 @@ No actionable P0, P1, or P2 visual findings at the inspected desktop state.
 
 final result: passed
 
-## Reader theme editor — 2026-07-18
+## Reader theme selection — 2026-07-18
 
 ### Comparison target
 
-- User-provided Codex theme-settings reference: a compact, flat settings list with a left-aligned label, a thin divider, and one compact color-plus-HEX control on the right.
+- User direction: retain the theme cards but remove the custom color editor to keep reader settings focused.
 - Implementation: `http://127.0.0.1:5174/#/series/energy-school-mission/episodes/why-is-the-air-conditioner-still-28`, Reader Settings → Theme. Verified in the local browser at desktop size.
 
 ### Result
 
-- Theme cards remain unchanged and continue to use the single settings-content scrollbar.
-- The editor now has a light divider before it; individual color rows no longer have their own card background or outer container.
-- Each row uses a compact theme-colored control with a circular swatch, native color picker, and HEX input. The browser's default white input surface was removed for dark themes.
-- Color descriptions remain available through each row's hover title while the visual list stays compact.
+- Theme cards remain the only theme control and continue to use the single settings-content scrollbar.
+- Selecting a card applies that preset immediately and persists the selected theme.
+- No custom color picker, HEX editor, or reset action remains in the reader settings.
 
 ### Findings
 

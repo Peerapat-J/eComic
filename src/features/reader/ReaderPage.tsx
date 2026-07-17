@@ -97,12 +97,10 @@ type ReaderPalette = {
   selectedText: string;
   overlay: string;
 };
-type ReaderPaletteKey = keyof ReaderPalette;
 type ReaderThemePalettes = Record<ReaderTheme, ReaderPalette>;
 
 const modeStorageKey = 'ecomic.reader-mode';
 const themeStorageKey = 'ecomic.reader-theme';
-const themePalettesStorageKey = 'ecomic.reader-theme-palettes';
 
 const readerThemeDefaults: ReaderThemePalettes = {
   default: {
@@ -456,127 +454,8 @@ const readerThemeOptions: Array<{
   },
 ];
 
-const readerPaletteFields: Array<{
-  key: ReaderPaletteKey;
-  label: string;
-  description: string;
-}> = [
-  {
-    key: 'readerBackground',
-    label: 'Reader background',
-    description: 'Outside the comic canvas',
-  },
-  {
-    key: 'canvasBackground',
-    label: 'Canvas background',
-    description: 'Behind the comic pages',
-  },
-  {
-    key: 'panelBackground',
-    label: 'Panel / modal',
-    description: 'Reader panel and settings surface',
-  },
-  {
-    key: 'controlSurface',
-    label: 'Control surface',
-    description: 'Default button background',
-  },
-  {
-    key: 'controlHover',
-    label: 'Control hover',
-    description: 'Hover and focus background',
-  },
-  {
-    key: 'border',
-    label: 'Border / separator',
-    description: 'Lines, borders, and dividers',
-  },
-  {
-    key: 'primaryText',
-    label: 'Primary text',
-    description: 'Main labels and values',
-  },
-  {
-    key: 'mutedText',
-    label: 'Muted text',
-    description: 'Secondary labels and hints',
-  },
-  {
-    key: 'accent',
-    label: 'Accent',
-    description: 'Series title and selected accents',
-  },
-  {
-    key: 'selectedControl',
-    label: 'Selected control',
-    description: 'Selected buttons and setting tabs',
-  },
-  {
-    key: 'selectedText',
-    label: 'Selected text',
-    description: 'Text on selected controls',
-  },
-  {
-    key: 'overlay',
-    label: 'Overlay',
-    description: 'Background behind Reader Settings',
-  },
-];
-
-const readerPaletteKeys = Object.keys(
-  readerThemeDefaults.default,
-) as ReaderPaletteKey[];
-
-function isHexColor(value: unknown): value is string {
-  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
-}
-
 function isReaderTheme(value: string | null): value is ReaderTheme {
   return readerThemeOptions.some((theme) => theme.id === value);
-}
-
-function readStoredThemePalettes(): ReaderThemePalettes {
-  const storedPalettes = window.localStorage.getItem(themePalettesStorageKey);
-  if (!storedPalettes) {
-    return readerThemeDefaults;
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(storedPalettes);
-    if (!parsed || typeof parsed !== 'object') {
-      return readerThemeDefaults;
-    }
-
-    const stored = parsed as Record<string, unknown>;
-
-    return readerThemeOptions.reduce(
-      (palettes, { id }) => ({
-        ...palettes,
-        [id]: mergePalette(readerThemeDefaults[id], stored[id]),
-      }),
-      {} as ReaderThemePalettes,
-    );
-  } catch {
-    return readerThemeDefaults;
-  }
-}
-
-function mergePalette(
-  fallback: ReaderPalette,
-  savedPalette: unknown,
-): ReaderPalette {
-  if (!savedPalette || typeof savedPalette !== 'object') {
-    return fallback;
-  }
-
-  const savedColors = savedPalette as Record<string, unknown>;
-  return readerPaletteKeys.reduce(
-    (palette, key) => ({
-      ...palette,
-      [key]: isHexColor(savedColors[key]) ? savedColors[key] : fallback[key],
-    }),
-    fallback,
-  );
 }
 
 function readerPaletteStyle(palette: ReaderPalette): CSSProperties {
@@ -697,9 +576,6 @@ function Reader({
     const storedTheme = window.localStorage.getItem(themeStorageKey);
     return isReaderTheme(storedTheme) ? storedTheme : 'default';
   });
-  const [themePalettes, setThemePalettes] = useState<ReaderThemePalettes>(
-    readStoredThemePalettes,
-  );
   const [openReaderMenu, setOpenReaderMenu] = useState<ReaderMenuName>(null);
   const [mode, setMode] = useState<ReaderMode>(() => {
     const storedMode = window.localStorage.getItem(modeStorageKey);
@@ -719,13 +595,6 @@ function Reader({
   useEffect(() => {
     window.localStorage.setItem(themeStorageKey, theme);
   }, [theme]);
-
-  useEffect(() => {
-    window.localStorage.setItem(
-      themePalettesStorageKey,
-      JSON.stringify(themePalettes),
-    );
-  }, [themePalettes]);
 
   useEffect(() => {
     if (!isSettingsDialogOpen) {
@@ -846,29 +715,6 @@ function Reader({
   const cycleProgressStyle = () => {
     setProgressStyle((current) => (current === 'normal' ? 'hidden' : 'normal'));
   };
-  const updateThemeColor = (
-    targetTheme: ReaderTheme,
-    color: ReaderPaletteKey,
-    value: string,
-  ) => {
-    if (!isHexColor(value)) {
-      return;
-    }
-
-    setThemePalettes((current) => ({
-      ...current,
-      [targetTheme]: {
-        ...current[targetTheme],
-        [color]: value.toUpperCase(),
-      },
-    }));
-  };
-  const resetThemePalette = (targetTheme: ReaderTheme) => {
-    setThemePalettes((current) => ({
-      ...current,
-      [targetTheme]: readerThemeDefaults[targetTheme],
-    }));
-  };
   const displayControl =
     displayStyle === 'wide'
       ? { label: 'Wide Strip', Icon: SquareSplitHorizontal }
@@ -900,7 +746,7 @@ function Reader({
       className={readerClassName}
       data-reader-theme={theme}
       data-reader-fit={fit}
-      style={readerPaletteStyle(themePalettes[theme])}
+      style={readerPaletteStyle(readerThemeDefaults[theme])}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
@@ -1171,7 +1017,6 @@ function Reader({
           progressStyle={progressStyle}
           readingDirection={readingDirection}
           theme={theme}
-          themePalettes={themePalettes}
           onClose={() => setIsSettingsDialogOpen(false)}
           onSelectDisplayStyle={selectDisplayStyle}
           onSelectHeaderHidden={setIsHeaderHidden}
@@ -1179,8 +1024,6 @@ function Reader({
           onSelectReadingDirection={setReadingDirection}
           onSelectTab={setSettingsTab}
           onSelectTheme={setTheme}
-          onResetTheme={resetThemePalette}
-          onUpdateThemeColor={updateThemeColor}
           onFitBoth={() => {
             setFit('both');
             setZoom(100);
@@ -1221,7 +1064,6 @@ function ReaderSettingsDialog({
   progressStyle,
   readingDirection,
   theme,
-  themePalettes,
   onClose,
   onFitBoth,
   onSelectDisplayStyle,
@@ -1230,8 +1072,6 @@ function ReaderSettingsDialog({
   onSelectReadingDirection,
   onSelectTab,
   onSelectTheme,
-  onResetTheme,
-  onUpdateThemeColor,
 }: {
   activeTab: ReaderSettingsTab;
   displayStyle: ReaderDisplayStyle;
@@ -1239,7 +1079,6 @@ function ReaderSettingsDialog({
   progressStyle: ReaderProgressStyle;
   readingDirection: ReaderDirection;
   theme: ReaderTheme;
-  themePalettes: ReaderThemePalettes;
   onClose: () => void;
   onFitBoth: () => void;
   onSelectDisplayStyle: (style: ReaderDisplayStyle) => void;
@@ -1248,12 +1087,6 @@ function ReaderSettingsDialog({
   onSelectReadingDirection: (direction: ReaderDirection) => void;
   onSelectTab: (tab: ReaderSettingsTab) => void;
   onSelectTheme: (theme: ReaderTheme) => void;
-  onResetTheme: (theme: ReaderTheme) => void;
-  onUpdateThemeColor: (
-    theme: ReaderTheme,
-    color: ReaderPaletteKey,
-    value: string,
-  ) => void;
 }) {
   return (
     <div
@@ -1309,13 +1142,7 @@ function ReaderSettingsDialog({
                 onSelectReadingDirection={onSelectReadingDirection}
               />
             ) : (
-              <ThemeSettings
-                theme={theme}
-                palettes={themePalettes}
-                onResetTheme={onResetTheme}
-                onSelectTheme={onSelectTheme}
-                onUpdateThemeColor={onUpdateThemeColor}
-              />
+              <ThemeSettings theme={theme} onSelectTheme={onSelectTheme} />
             )}
           </div>
         </div>
@@ -1411,29 +1238,14 @@ function PageLayoutSettings({
 
 function ThemeSettings({
   theme,
-  palettes,
-  onResetTheme,
   onSelectTheme,
-  onUpdateThemeColor,
 }: {
   theme: ReaderTheme;
-  palettes: ReaderThemePalettes;
-  onResetTheme: (theme: ReaderTheme) => void;
   onSelectTheme: (theme: ReaderTheme) => void;
-  onUpdateThemeColor: (
-    theme: ReaderTheme,
-    color: ReaderPaletteKey,
-    value: string,
-  ) => void;
 }) {
-  const palette = palettes[theme];
-  const selectedTheme = readerThemeOptions.find(
-    (option) => option.id === theme,
-  );
-
   return (
     <div className="reader-theme-settings">
-      <p>Choose a theme, then adjust its saved colors.</p>
+      <p>Choose a saved reader color theme.</p>
       <div className="reader-theme-picker" role="radiogroup" aria-label="Theme">
         {readerThemeOptions.map((option) => (
           <ThemeOption
@@ -1441,33 +1253,11 @@ function ThemeSettings({
             description={option.description}
             label={option.label}
             selected={theme === option.id}
-            swatches={themeSwatches(palettes[option.id])}
+            swatches={themeSwatches(readerThemeDefaults[option.id])}
             onSelect={() => onSelectTheme(option.id)}
           />
         ))}
       </div>
-      <section className="reader-theme-editor" aria-label="Theme colors">
-        <div className="reader-theme-editor-heading">
-          <div>
-            <h3>Editing {selectedTheme?.label}</h3>
-            <p>Changes apply to this reader immediately.</p>
-          </div>
-          <button type="button" onClick={() => onResetTheme(theme)}>
-            Reset Theme
-          </button>
-        </div>
-        <div className="reader-theme-color-list">
-          {readerPaletteFields.map(({ key, label, description }) => (
-            <ThemeColorField
-              key={`${theme}-${key}-${palette[key]}`}
-              description={description}
-              label={label}
-              value={palette[key]}
-              onChange={(value) => onUpdateThemeColor(theme, key, value)}
-            />
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
@@ -1481,49 +1271,6 @@ function themeSwatches(palette: ReaderPalette): string[] {
     palette.primaryText,
     palette.accent,
   ];
-}
-
-function ThemeColorField({
-  description,
-  label,
-  value,
-  onChange,
-}: {
-  description: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <label className="reader-theme-color-field" title={description}>
-      <span className="reader-theme-color-copy">
-        <strong>{label}</strong>
-        <small>{description}</small>
-      </span>
-      <span className="reader-theme-color-inputs">
-        <span
-          className="reader-theme-color-swatch"
-          style={{ '--reader-theme-swatch': value } as CSSProperties}
-        >
-          <input
-            aria-label={`${label} color picker`}
-            type="color"
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-          />
-        </span>
-        <input
-          key={value}
-          aria-label={`${label} hex`}
-          defaultValue={value}
-          inputMode="text"
-          maxLength={7}
-          type="text"
-          onBlur={(event) => onChange(event.target.value)}
-        />
-      </span>
-    </label>
-  );
 }
 
 function SettingsGroup({
