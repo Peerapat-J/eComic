@@ -6,7 +6,16 @@ import { ReaderPage } from './ReaderPage';
 
 const repository: ContentRepository = {
   async listPublishedSeries() {
-    return [];
+    return [
+      {
+        id: 'energy-school-mission',
+        slug: 'energy-school-mission',
+        title: 'ห้องเรียนประหยัดพลังงาน',
+        description: null,
+        cover_image_path: null,
+        display_order: 1,
+      },
+    ];
   },
   async listPublishedEpisodes() {
     return [
@@ -63,14 +72,23 @@ describe('ReaderPage', () => {
       </MemoryRouter>,
     );
 
-    await screen.findByRole('heading', { name: 'ทำไมแอร์ยังขึ้น 28°C!?' });
+    await screen.findByRole('heading', { name: 'Chapter 1' });
+    expect(
+      screen.getByRole('link', { name: 'ห้องเรียนประหยัดพลังงาน' }),
+    ).toHaveAttribute('href', '/');
     fireEvent.click(screen.getByRole('button', { name: 'หน้าถัดไป' }));
-    expect(screen.getByLabelText('หน้าปัจจุบัน 2 จาก 2')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Page' })).toHaveValue('1');
 
+    fireEvent.click(screen.getByRole('button', { name: 'Close reader panel' }));
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Open reader panel' }));
+    expect(screen.getByRole('complementary')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reader Settings' }));
     fireEvent.click(screen.getByRole('button', { name: 'Horizontal Slide' }));
     expect(
       screen.getByRole('button', { name: 'Horizontal Slide' }),
     ).toHaveClass('is-active');
-    expect(screen.getByLabelText('หน้าปัจจุบัน 2 จาก 2')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Page' })).toHaveValue('1');
   });
 });

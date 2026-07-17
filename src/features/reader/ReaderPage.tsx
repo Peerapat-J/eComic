@@ -5,9 +5,14 @@ import {
   type CSSProperties,
   type TouchEvent,
 } from 'react';
+import { BookOpen, FileText, Menu, Pin, PinOff, X } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import type { ContentRepository } from '../../lib/content/contentRepository';
-import type { ComicEpisode, ComicEpisodePage } from '../../lib/content/types';
+import type {
+  ComicEpisode,
+  ComicEpisodePage,
+  ComicSeries,
+} from '../../lib/content/types';
 import { getHomeContentRepository } from '../home/contentSource';
 import {
   clampPageIndex,
@@ -21,7 +26,12 @@ type ReaderState =
   | { status: 'loading' }
   | { status: 'missing' }
   | { status: 'error'; message: string }
-  | { status: 'ready'; episode: ComicEpisode; pages: ComicEpisodePage[] };
+  | {
+      status: 'ready';
+      series: ComicSeries;
+      episode: ComicEpisode;
+      pages: ComicEpisodePage[];
+    };
 
 type ReaderPageProps = {
   repository?: ContentRepository;
@@ -46,10 +56,13 @@ export function ReaderPage({ repository }: ReaderPageProps) {
       }
 
       try {
-        const episodes =
-          await resolvedRepository.listPublishedEpisodes(seriesSlug);
+        const [seriesList, episodes] = await Promise.all([
+          resolvedRepository.listPublishedSeries(),
+          resolvedRepository.listPublishedEpisodes(seriesSlug),
+        ]);
+        const series = seriesList.find((item) => item.slug === seriesSlug);
         const episode = episodes.find((item) => item.slug === episodeSlug);
-        if (!episode) {
+        if (!series || !episode) {
           if (!cancelled) {
             setState({ status: 'missing' });
           }
@@ -60,7 +73,7 @@ export function ReaderPage({ repository }: ReaderPageProps) {
           episode.id,
         );
         if (!cancelled) {
-          setState({ status: 'ready', episode, pages });
+          setState({ status: 'ready', series, episode, pages });
         }
       } catch (error) {
         if (!cancelled) {
@@ -93,13 +106,17 @@ export function ReaderPage({ repository }: ReaderPageProps) {
     return <ReaderStatus message={state.message} isError />;
   }
 
-  return <Reader episode={state.episode} pages={state.pages} />;
+  return (
+    <Reader series={state.series} episode={state.episode} pages={state.pages} />
+  );
 }
 
 function Reader({
+  series,
   episode,
   pages,
 }: {
+  series: ComicSeries;
   episode: ComicEpisode;
   pages: ComicEpisodePage[];
 }) {
@@ -108,6 +125,10 @@ function Reader({
   const touchStartX = useRef<number | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   const [zoom, setZoom] = useState(100);
+  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
+  const [isPanelOpen, setIsPanelOpen] = useState(true);
+  const [isPinActive, setIsPinActive] = useState(true);
+  const [isReaderSettingsOpen, setIsReaderSettingsOpen] = useState(false);
   const [mode, setMode] = useState<ReaderMode>(() => {
     const storedMode = window.localStorage.getItem(modeStorageKey);
     return isReaderMode(storedMode) ? storedMode : 'page';
@@ -185,6 +206,10 @@ function Reader({
   const readerClassName = ['reader-page', `reader-page--${mode}`]
     .filter(Boolean)
     .join(' ');
+  const layoutClassName = isPanelOpen
+    ? 'reader-layout'
+    : 'reader-layout reader-layout--panel-closed';
+  const PinToggleIcon = isPinActive ? Pin : PinOff;
 
   return (
     <main
@@ -193,7 +218,7 @@ function Reader({
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <div className="reader-layout">
+      <div className={layoutClassName}>
         <section className="reader-canvas">
           {!pageCount ? (
             <section className="reader-empty">
@@ -239,98 +264,225 @@ function Reader({
           )}
         </section>
 
-        <aside className="reader-panel" aria-label="แผงควบคุมการอ่าน">
-          <header className="reader-panel-header">
-            <Link className="reader-back" to="/" aria-label="กลับไปหน้ารวมตอน">
-              ←
-            </Link>
-            <div>
-              <p>ตอนที่ {episode.episode_number}</p>
-              <h1>{episode.title}</h1>
-            </div>
-          </header>
+        {!isPanelOpen && (
+          <button
+            className="reader-panel-reveal"
+            type="button"
+            aria-label="Open reader panel"
+            onClick={() => setIsPanelOpen(true)}
+          >
+            <Menu aria-hidden="true" />
+          </button>
+        )}
 
-          <section className="reader-panel-section">
-            <p className="reader-panel-label">Page</p>
-            <div
-              className="reader-page-summary"
-              aria-label={`หน้าปัจจุบัน ${pageCount ? pageIndex + 1 : '—'} จาก ${pageCount || '—'}`}
+        {isPanelOpen && (
+          <aside className="reader-panel" aria-label="Reader panel">
+            <header
+              className={
+                isHeaderHidden
+                  ? 'reader-panel-header reader-panel-header--hidden'
+                  : 'reader-panel-header'
+              }
             >
-              <span>{pageCount ? pageIndex + 1 : '—'}</span>
-              <span>/ {pageCount || '—'}</span>
-            </div>
-            {pageCount > 0 && mode !== 'scroll' && (
-              <nav className="reader-navigation" aria-label="เปลี่ยนหน้า">
+              <button
+                className="reader-icon-button reader-close-button"
+                type="button"
+                aria-label="Close reader panel"
+                onClick={() => setIsPanelOpen(false)}
+              >
+                <X aria-hidden="true" />
+              </button>
+              <div className="reader-panel-heading">
+                <Link className="reader-series-title" to="/">
+                  <BookOpen className="reader-series-icon" aria-hidden="true" />
+                  <span>{series.title}</span>
+                </Link>
+                <h1>
+                  <FileText className="reader-series-icon" aria-hidden="true" />
+                  <span>Chapter {episode.episode_number}</span>
+                </h1>
+              </div>
+              <button
+                className="reader-icon-button reader-pin-button"
+                type="button"
+                aria-label="Pin reader panel"
+                aria-pressed={isPinActive}
+                title={isPinActive ? 'Unpin reader panel' : 'Pin reader panel'}
+                onClick={() => setIsPinActive((current) => !current)}
+              >
+                <PinToggleIcon className="reader-pin-icon" aria-hidden="true" />
+              </button>
+            </header>
+
+            <section className="reader-panel-section reader-navigation-section">
+              <div className="reader-selector-row">
                 <button
                   type="button"
                   aria-label="หน้าก่อนหน้า"
                   onClick={() => movePage(-1)}
-                  disabled={pageIndex === 0}
+                  disabled={pageIndex === 0 || mode === 'scroll'}
                 >
-                  ←
+                  ‹
                 </button>
+                <label className="reader-select-control">
+                  <span>Page</span>
+                  <select
+                    value={pageIndex}
+                    aria-label="Page"
+                    onChange={(event) =>
+                      setPageIndex(Number(event.target.value))
+                    }
+                  >
+                    {pages.map((page, index) => (
+                      <option key={page.id} value={index}>
+                        {page.page_number}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <button
                   type="button"
                   aria-label="หน้าถัดไป"
                   onClick={() => movePage(1)}
-                  disabled={pageIndex === pageCount - 1}
+                  disabled={pageIndex === pageCount - 1 || mode === 'scroll'}
                 >
-                  →
+                  ›
                 </button>
-              </nav>
-            )}
-          </section>
-
-          <section className="reader-panel-section">
-            <p className="reader-panel-label">Reading Mode</p>
-            <div
-              className="reader-mode-controls"
-              role="group"
-              aria-label="โหมดอ่าน"
-            >
-              {readerModes.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className={mode === item ? 'is-active' : ''}
-                  onClick={() => setMode(item)}
-                >
-                  {readerModeLabels[item]}
+              </div>
+              <div className="reader-selector-row">
+                <button type="button" aria-label="ตอนก่อนหน้า" disabled>
+                  ‹
                 </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="reader-panel-section reader-utility-controls">
-            <p className="reader-panel-label">Zoom</p>
-            <div>
-              <button
-                type="button"
-                aria-label="ซูมออก"
-                onClick={() => setZoom((current) => Math.max(current - 10, 70))}
-              >
-                −
+                <label className="reader-select-control">
+                  <span>Chapter</span>
+                  <select value={episode.id} aria-label="Chapter" disabled>
+                    <option value={episode.id}>
+                      Chapter {episode.episode_number}
+                    </option>
+                  </select>
+                </label>
+                <button type="button" aria-label="ตอนถัดไป" disabled>
+                  ›
+                </button>
+              </div>
+              <button className="reader-report-button" type="button">
+                Report Chapter
               </button>
-              <span aria-label={`ขนาดภาพ ${zoom}%`}>{zoom}%</span>
+            </section>
+
+            <section className="reader-panel-section reader-comments-section">
+              <button className="reader-comments-button" type="button">
+                ▢ <span>0 comments</span>
+              </button>
+            </section>
+
+            <section className="reader-panel-section reader-settings-section">
               <button
-                type="button"
-                aria-label="ซูมเข้า"
-                onClick={() =>
-                  setZoom((current) => Math.min(current + 10, 160))
+                className={
+                  mode === 'scroll'
+                    ? 'reader-setting-row is-active'
+                    : 'reader-setting-row'
                 }
+                type="button"
+                onClick={() => setMode('scroll')}
               >
-                +
+                ↕ <span>Long Strip</span>
               </button>
-            </div>
-            <button
-              className="reader-fullscreen"
-              type="button"
-              onClick={() => void readerRef.current?.requestFullscreen?.()}
-            >
-              Fullscreen
-            </button>
-          </section>
-        </aside>
+              <div className="reader-setting-split">
+                <button
+                  className="reader-setting-row"
+                  type="button"
+                  onClick={() => setZoom(100)}
+                >
+                  ⛶ <span>Fit Both</span>
+                </button>
+                <button type="button" aria-label="Fit options">
+                  ⚙
+                </button>
+              </div>
+              <button className="reader-setting-row" type="button">
+                → <span>Left To Right</span>
+              </button>
+              <button
+                className={
+                  isHeaderHidden
+                    ? 'reader-setting-row is-active'
+                    : 'reader-setting-row'
+                }
+                type="button"
+                onClick={() => setIsHeaderHidden((current) => !current)}
+              >
+                □ <span>Header Hidden</span>
+              </button>
+              <div className="reader-setting-split">
+                <button className="reader-setting-row" type="button">
+                  ━ <span>Normal Progress</span>
+                </button>
+                <button type="button" aria-label="Progress options">
+                  ⚙
+                </button>
+              </div>
+              <button
+                className={
+                  isReaderSettingsOpen
+                    ? 'reader-setting-row is-active'
+                    : 'reader-setting-row'
+                }
+                type="button"
+                aria-label="Reader Settings"
+                onClick={() => setIsReaderSettingsOpen((current) => !current)}
+              >
+                ⚙ <span>Reader Settings</span>
+              </button>
+              {isReaderSettingsOpen && (
+                <div
+                  className="reader-mode-controls"
+                  role="group"
+                  aria-label="Reading modes"
+                >
+                  {readerModes.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className={mode === item ? 'is-active' : ''}
+                      onClick={() => setMode(item)}
+                    >
+                      {readerModeLabels[item]}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="reader-utility-controls">
+                <button
+                  type="button"
+                  aria-label="ซูมออก"
+                  onClick={() =>
+                    setZoom((current) => Math.max(current - 10, 70))
+                  }
+                >
+                  −
+                </button>
+                <span aria-label={`ขนาดภาพ ${zoom}%`}>{zoom}%</span>
+                <button
+                  type="button"
+                  aria-label="ซูมเข้า"
+                  onClick={() =>
+                    setZoom((current) => Math.min(current + 10, 160))
+                  }
+                >
+                  +
+                </button>
+              </div>
+              <button
+                className="reader-setting-row"
+                type="button"
+                onClick={() => void readerRef.current?.requestFullscreen?.()}
+              >
+                ⛶ <span>Fullscreen</span>
+              </button>
+            </section>
+          </aside>
+        )}
       </div>
     </main>
   );
