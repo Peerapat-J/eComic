@@ -830,17 +830,3 @@ build
 8. แยก Commit ตามงานที่มีความหมาย
 9. เพิ่มหรือแก้ Test พร้อมกับ implementation
 10. สรุปสิ่งที่ทำ วิธีทดสอบ และ Issue ที่ปิดไว้ใน PR Description
-
----
-
-## Repository
-
-- GitHub: https://github.com/Peerapat-J/eComic
-- Issues: https://github.com/Peerapat-J/eComic/issues
-- Milestones: https://github.com/Peerapat-J/eComic/milestones
-
----
-
-## License
-
-ยังไม่ได้กำหนด License สำหรับโครงการนี้
