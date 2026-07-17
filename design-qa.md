@@ -2,10 +2,11 @@
 
 ## Comparison target
 
-- Source visual truth: user-supplied cover reference at
-  `/var/folders/sk/13qhfl4j5r3g7x5bcn5ttx_c0000gn/T/codex-clipboard-7e1e1e3d-02a4-4595-a0c2-4e232f233653.png`
+- Source visual truth: the committed cover reference at
+  [`public/content/energy-school-mission-cover.png`](public/content/energy-school-mission-cover.png)
   and the supplied comic-page references. These establish the actual series artwork, manga tone, Thai title treatment, and the current single-episode scope; they are not a reference for a website layout.
-- Implementation: `http://127.0.0.1:5174/`, captured in the in-app browser at a desktop viewport on 2026-07-17.
+- Implementation: the committed desktop capture at
+  [`docs/qa/issue-3-home-desktop.png`](docs/qa/issue-3-home-desktop.png), taken from the local demo at a desktop viewport on 2026-07-17. Reproduce it with `npm run dev -- --host 127.0.0.1` and open the printed local URL.
 - State: local development demo content, one published series and one published episode.
 
 ## Full-view comparison evidence
