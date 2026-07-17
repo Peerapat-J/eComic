@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ContentRepository } from '../../lib/content/contentRepository';
 import type { ComicEpisode, ComicSeries } from '../../lib/content/types';
 import { getHomeContentRepository } from './contentSource';
@@ -16,10 +16,9 @@ type CatalogPageProps = {
 const pageTitle = 'ห้องเรียนประหยัดพลังงาน';
 
 export function CatalogPage({ repository }: CatalogPageProps) {
-  const [defaultRepository] = useState<ContentRepository>(
-    getHomeContentRepository,
-  );
-  const resolvedRepository = repository ?? defaultRepository;
+  const defaultRepository = useRef<ContentRepository | null>(null);
+  const resolvedRepository =
+    repository ?? (defaultRepository.current ??= getHomeContentRepository());
   const [state, setState] = useState<CatalogState>({ status: 'loading' });
 
   useEffect(() => {
@@ -93,10 +92,7 @@ function SeriesLaunch({
       <section className="series-intro" aria-labelledby="series-title">
         <div className="cover-frame">
           {series.cover_image_path ? (
-            <img
-              src={series.cover_image_path}
-              alt={`ปก ${series.title}`}
-            />
+            <img src={series.cover_image_path} alt={`ปก ${series.title}`} />
           ) : (
             <div className="cover-empty" aria-hidden="true" />
           )}
