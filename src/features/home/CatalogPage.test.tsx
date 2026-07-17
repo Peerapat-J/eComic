@@ -28,6 +28,16 @@ const repository: ContentRepository = {
         episode_number: 1,
         display_order: 1,
       },
+      {
+        id: 'episode-2',
+        series_id: 'series-1',
+        slug: 'close-the-door',
+        title: 'ปิดประตูให้สนิท',
+        description: 'ตอนต่อไปของภารกิจ',
+        cover_image_path: '/cover-2.png',
+        episode_number: 2,
+        display_order: 2,
+      },
     ];
   },
   async listPublishedEpisodePages() {
@@ -36,7 +46,7 @@ const repository: ContentRepository = {
 };
 
 describe('CatalogPage', () => {
-  it('presents a single published series and its first episode', async () => {
+  it('presents a single published series and all of its episodes', async () => {
     render(<CatalogPage repository={repository} />);
 
     expect(
@@ -45,7 +55,10 @@ describe('CatalogPage', () => {
     expect(
       screen.getByRole('heading', { name: 'ทำไมแอร์ยังขึ้น 28°C!?' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('1 ตอน')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'ปิดประตูให้สนิท' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('2 ตอน')).toBeInTheDocument();
     expect(
       screen.getByRole('img', { name: 'ปก ห้องเรียนประหยัดพลังงาน ตอนที่ 1' }),
     ).toBeInTheDocument();
