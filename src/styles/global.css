@@ -421,15 +421,24 @@ select {
 }
 
 .reader-panel-section {
+  position: relative;
   padding: 1rem 1.25rem;
-  border-top: 1px solid var(--reader-border);
+}
+
+.reader-panel-section:not(.reader-navigation-section)::before {
+  position: absolute;
+  top: 0;
+  right: 1.25rem;
+  left: 1.25rem;
+  height: 1px;
+  background: var(--reader-border);
+  content: '';
 }
 
 .reader-navigation-section {
   display: grid;
   gap: 0.45rem;
   padding-top: 0;
-  border-top: 0;
 }
 
 .reader-panel-reveal {
@@ -468,6 +477,11 @@ select {
   gap: 0.4rem;
 }
 
+.reader-selector-row > button {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
 .reader-select-control {
   position: relative;
   min-width: 0;
@@ -503,9 +517,9 @@ select {
 .reader-select-trigger svg {
   grid-area: icon;
   align-self: center;
-  width: 0.85rem;
-  height: 0.85rem;
-  stroke-width: 2.25;
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 2;
 }
 
 .reader-select-label {
