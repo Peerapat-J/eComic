@@ -13,7 +13,7 @@ const seriesRow: SeriesRow = {
   slug: 'energy-classroom',
   title: 'ห้องเรียนประหยัดพลังงาน',
   description: 'เรื่องเริ่มต้น',
-  cover_image_path: 'covers/energy.jpg',
+  cover_image_path: 'https://cdn.example.test/covers/energy.jpg',
   display_order: 2,
   status: 'published',
   published_at: '2026-07-17T00:00:00.000Z',
@@ -55,7 +55,7 @@ describe('content mapper', () => {
       slug: 'energy-classroom',
       title: 'ห้องเรียนประหยัดพลังงาน',
       description: 'เรื่องเริ่มต้น',
-      cover_image_path: 'covers/energy.jpg',
+      cover_image_path: 'https://cdn.example.test/covers/energy.jpg',
       display_order: 2,
     });
     expect(mapEpisode(episodeRow)).not.toHaveProperty('status');
@@ -87,5 +87,11 @@ describe('content mapper', () => {
         (item) => item.page_number,
       ),
     ).toEqual([1, 2, 3]);
+  });
+
+  it('requires stored cover paths to be absolute HTTP URLs', () => {
+    expect(() =>
+      mapSeries({ ...seriesRow, cover_image_path: 'covers/energy.jpg' }),
+    ).toThrow('พาธรูปเนื้อหาต้องเป็น URL แบบ absolute');
   });
 });

@@ -13,7 +13,7 @@ export function mapSeries(row: SeriesRow): ComicSeries {
     slug: row.slug,
     title: row.title,
     description: row.description,
-    cover_image_path: row.cover_image_path,
+    cover_image_path: mapContentImagePath(row.cover_image_path),
     display_order: row.display_order,
   };
 }
@@ -25,10 +25,27 @@ export function mapEpisode(row: EpisodeRow): ComicEpisode {
     slug: row.slug,
     title: row.title,
     description: row.description,
-    cover_image_path: row.cover_image_path,
+    cover_image_path: mapContentImagePath(row.cover_image_path),
     episode_number: row.episode_number,
     display_order: row.display_order,
   };
+}
+
+function mapContentImagePath(imagePath: string | null): string | null {
+  if (imagePath === null) {
+    return null;
+  }
+
+  try {
+    const { protocol } = new URL(imagePath);
+    if (protocol === 'http:' || protocol === 'https:') {
+      return imagePath;
+    }
+  } catch {
+    // Report a clear content error below instead of rendering a broken image.
+  }
+
+  throw new Error('พาธรูปเนื้อหาต้องเป็น URL แบบ absolute');
 }
 
 export function mapEpisodePage(row: EpisodePageRow): ComicEpisodePage {
