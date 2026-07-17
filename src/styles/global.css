@@ -568,7 +568,11 @@ select {
 
 .reader-report-button {
   width: 100%;
-  margin-top: 0.45rem;
+  min-height: 1.75rem !important;
+  padding: 0.25rem 0.55rem !important;
+  margin-top: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
 }
 
 .reader-comments-section {
