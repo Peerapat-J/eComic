@@ -95,7 +95,7 @@ function SeriesLaunch({
           {series.cover_image_path ? (
             <img
               src={series.cover_image_path}
-              alt={`ปก ${series.title} ตอนที่ 1`}
+              alt={`ปก ${series.title}`}
             />
           ) : (
             <div className="cover-empty" aria-hidden="true" />

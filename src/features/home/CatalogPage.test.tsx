@@ -60,7 +60,7 @@ describe('CatalogPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('2 ตอน')).toBeInTheDocument();
     expect(
-      screen.getByRole('img', { name: 'ปก ห้องเรียนประหยัดพลังงาน ตอนที่ 1' }),
+      screen.getByRole('img', { name: 'ปก ห้องเรียนประหยัดพลังงาน' }),
     ).toBeInTheDocument();
   });
 
