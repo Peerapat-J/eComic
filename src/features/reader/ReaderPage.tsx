@@ -9,6 +9,8 @@ import {
   BookOpen,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   FileText,
   Menu,
   Pin,
@@ -329,12 +331,13 @@ function Reader({
             <section className="reader-panel-section reader-navigation-section">
               <div className="reader-selector-row">
                 <button
+                  className="reader-page-arrow reader-page-arrow--previous"
                   type="button"
                   aria-label="หน้าก่อนหน้า"
                   onClick={() => movePage(-1)}
                   disabled={pageIndex === 0 || mode === 'scroll'}
                 >
-                  ‹
+                  <ChevronLeft aria-hidden="true" />
                 </button>
                 <ReaderMenu
                   label="Page"
@@ -367,17 +370,23 @@ function Reader({
                   ))}
                 </ReaderMenu>
                 <button
+                  className="reader-page-arrow reader-page-arrow--next"
                   type="button"
                   aria-label="หน้าถัดไป"
                   onClick={() => movePage(1)}
                   disabled={pageIndex === pageCount - 1 || mode === 'scroll'}
                 >
-                  ›
+                  <ChevronRight aria-hidden="true" />
                 </button>
               </div>
               <div className="reader-selector-row">
-                <button type="button" aria-label="ตอนก่อนหน้า" disabled>
-                  ‹
+                <button
+                  className="reader-page-arrow reader-page-arrow--previous"
+                  type="button"
+                  aria-label="ตอนก่อนหน้า"
+                  disabled
+                >
+                  <ChevronLeft aria-hidden="true" />
                 </button>
                 <ReaderMenu
                   label="Chapter"
@@ -399,8 +408,13 @@ function Reader({
                     Chapter {episode.episode_number}
                   </button>
                 </ReaderMenu>
-                <button type="button" aria-label="ตอนถัดไป" disabled>
-                  ›
+                <button
+                  className="reader-page-arrow reader-page-arrow--next"
+                  type="button"
+                  aria-label="ตอนถัดไป"
+                  disabled
+                >
+                  <ChevronRight aria-hidden="true" />
                 </button>
               </div>
               <button className="reader-report-button" type="button">
