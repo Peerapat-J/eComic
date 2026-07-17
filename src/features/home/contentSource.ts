@@ -6,7 +6,7 @@ import {
 import { demoContentRepository } from './demoContentRepository';
 
 export function getHomeContentRepository(): ContentRepository {
-  if (import.meta.env.DEV && !isSupabaseConfigured()) {
+  if (!isSupabaseConfigured()) {
     return demoContentRepository;
   }
 
