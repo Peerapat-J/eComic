@@ -88,8 +88,6 @@ function SeriesLaunch({
   series: ComicSeries;
   episodes: ComicEpisode[];
 }) {
-  const firstEpisode = episodes[0];
-
   return (
     <div className="series-launch">
       <section className="series-intro" aria-labelledby="series-title">
@@ -134,8 +132,12 @@ function SeriesLaunch({
           <span>{episodes.length} ตอน</span>
         </div>
 
-        {firstEpisode ? (
-          <EpisodeCard episode={firstEpisode} />
+        {episodes.length ? (
+          <div className="episode-list">
+            {episodes.map((episode) => (
+              <EpisodeCard key={episode.id} episode={episode} />
+            ))}
+          </div>
         ) : (
           <EpisodeEmptyState />
         )}
