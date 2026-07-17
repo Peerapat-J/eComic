@@ -28,6 +28,17 @@ const episodes: ComicEpisode[] = [
   },
 ];
 
+const episodePages: ComicEpisodePage[] = Array.from(
+  { length: 5 },
+  (_, index) => ({
+    id: `air-28-page-${index + 1}`,
+    episode_id: episodes[0].id,
+    image_path: `${import.meta.env.BASE_URL}content/energy-school-mission/page-${index + 1}.png`,
+    alt_text: `หน้าการ์ตูนตอนทำไมแอร์ยังขึ้น 28°C หน้า ${index + 1}`,
+    page_number: index + 1,
+  }),
+);
+
 export const demoContentRepository: ContentRepository = {
   async listPublishedSeries() {
     return [series];
@@ -35,7 +46,7 @@ export const demoContentRepository: ContentRepository = {
   async listPublishedEpisodes(seriesSlug) {
     return seriesSlug === series.slug ? episodes : [];
   },
-  async listPublishedEpisodePages(): Promise<ComicEpisodePage[]> {
-    return [];
+  async listPublishedEpisodePages(episodeId): Promise<ComicEpisodePage[]> {
+    return episodeId === episodes[0].id ? episodePages : [];
   },
 };
