@@ -47,9 +47,6 @@ create index episodes_public_read_order_idx
   on public.episodes (series_id, display_order, episode_number)
   where status = 'published';
 
-create index episode_pages_read_order_idx
-  on public.episode_pages (episode_id, page_number);
-
 create function public.set_updated_at()
 returns trigger
 language plpgsql
