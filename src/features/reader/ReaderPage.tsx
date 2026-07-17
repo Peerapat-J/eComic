@@ -193,123 +193,145 @@ function Reader({
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <header className="reader-header">
-        <Link className="reader-back" to="/" aria-label="กลับไปหน้ารวมตอน">
-          ← eComic
-        </Link>
-        <div>
-          <p>ตอนที่ {episode.episode_number}</p>
-          <h1>{episode.title}</h1>
-        </div>
-        <span className="reader-page-count">
-          {pageCount ? `${pageIndex + 1} / ${pageCount}` : 'ยังไม่มีหน้า'}
-        </span>
-      </header>
-
-      <section className="reader-toolbar" aria-label="การตั้งค่าการอ่าน">
-        <div
-          className="reader-mode-controls"
-          role="group"
-          aria-label="โหมดอ่าน"
-        >
-          {readerModes.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={mode === item ? 'is-active' : ''}
-              onClick={() => setMode(item)}
-            >
-              {readerModeLabels[item]}
-            </button>
-          ))}
-        </div>
-        <div className="reader-utility-controls">
-          <button
-            type="button"
-            aria-label="ซูมออก"
-            onClick={() => setZoom((current) => Math.max(current - 10, 70))}
-          >
-            −
-          </button>
-          <span aria-label={`ขนาดภาพ ${zoom}%`}>{zoom}%</span>
-          <button
-            type="button"
-            aria-label="ซูมเข้า"
-            onClick={() => setZoom((current) => Math.min(current + 10, 160))}
-          >
-            +
-          </button>
-          <button
-            type="button"
-            onClick={() => void readerRef.current?.requestFullscreen?.()}
-          >
-            เต็มจอ
-          </button>
-        </div>
-      </section>
-
-      {!pageCount ? (
-        <section className="reader-empty">
-          <h2>กำลังเตรียมหน้าการ์ตูน</h2>
-          <p>ตอนนี้เปิดอ่านได้แล้วเมื่อผู้ดูแลเพิ่มภาพหน้าการ์ตูน</p>
-        </section>
-      ) : mode === 'scroll' ? (
-        <div className="reader-scroll" style={readerZoomStyle(zoom)}>
-          {pages.map((page) => (
-            <ComicPageImage key={page.id} page={page} lazy />
-          ))}
-        </div>
-      ) : mode === 'slide' ? (
-        <div
-          ref={slideRef}
-          className="reader-slide"
-          style={readerZoomStyle(zoom)}
-          onScroll={(event) => {
-            const width = event.currentTarget.clientWidth;
-            if (width) {
-              setPageIndex(
-                clampPageIndex(
-                  Math.round(event.currentTarget.scrollLeft / width),
-                  pageCount,
-                ),
-              );
-            }
-          }}
-        >
-          {pages.map((page) => (
-            <div className="reader-slide-page" key={page.id}>
-              <ComicPageImage
-                page={page}
-                lazy={Math.abs(page.page_number - (pageIndex + 1)) > 1}
-              />
+      <div className="reader-layout">
+        <section className="reader-canvas">
+          {!pageCount ? (
+            <section className="reader-empty">
+              <h2>กำลังเตรียมหน้าการ์ตูน</h2>
+              <p>ตอนนี้เปิดอ่านได้แล้วเมื่อผู้ดูแลเพิ่มภาพหน้าการ์ตูน</p>
+            </section>
+          ) : mode === 'scroll' ? (
+            <div className="reader-scroll" style={readerZoomStyle(zoom)}>
+              {pages.map((page) => (
+                <ComicPageImage key={page.id} page={page} lazy />
+              ))}
             </div>
-          ))}
-        </div>
-      ) : (
-        <section className="reader-stage" style={readerZoomStyle(zoom)}>
-          <ComicPageImage page={currentPage} />
+          ) : mode === 'slide' ? (
+            <div
+              ref={slideRef}
+              className="reader-slide"
+              style={readerZoomStyle(zoom)}
+              onScroll={(event) => {
+                const width = event.currentTarget.clientWidth;
+                if (width) {
+                  setPageIndex(
+                    clampPageIndex(
+                      Math.round(event.currentTarget.scrollLeft / width),
+                      pageCount,
+                    ),
+                  );
+                }
+              }}
+            >
+              {pages.map((page) => (
+                <div className="reader-slide-page" key={page.id}>
+                  <ComicPageImage
+                    page={page}
+                    lazy={Math.abs(page.page_number - (pageIndex + 1)) > 1}
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <section className="reader-stage" style={readerZoomStyle(zoom)}>
+              <ComicPageImage page={currentPage} />
+            </section>
+          )}
         </section>
-      )}
 
-      {pageCount > 0 && mode !== 'scroll' && (
-        <nav className="reader-navigation" aria-label="เปลี่ยนหน้า">
-          <button
-            type="button"
-            onClick={() => movePage(-1)}
-            disabled={pageIndex === 0}
-          >
-            ← ก่อนหน้า
-          </button>
-          <span>หน้า {pageIndex + 1}</span>
-          <button
-            type="button"
-            onClick={() => movePage(1)}
-            disabled={pageIndex === pageCount - 1}
-          >
-            ถัดไป →
-          </button>
-        </nav>
-      )}
+        <aside className="reader-panel" aria-label="แผงควบคุมการอ่าน">
+          <header className="reader-panel-header">
+            <Link className="reader-back" to="/" aria-label="กลับไปหน้ารวมตอน">
+              ←
+            </Link>
+            <div>
+              <p>ตอนที่ {episode.episode_number}</p>
+              <h1>{episode.title}</h1>
+            </div>
+          </header>
+
+          <section className="reader-panel-section">
+            <p className="reader-panel-label">Page</p>
+            <div
+              className="reader-page-summary"
+              aria-label={`หน้าปัจจุบัน ${pageCount ? pageIndex + 1 : '—'} จาก ${pageCount || '—'}`}
+            >
+              <span>{pageCount ? pageIndex + 1 : '—'}</span>
+              <span>/ {pageCount || '—'}</span>
+            </div>
+            {pageCount > 0 && mode !== 'scroll' && (
+              <nav className="reader-navigation" aria-label="เปลี่ยนหน้า">
+                <button
+                  type="button"
+                  aria-label="หน้าก่อนหน้า"
+                  onClick={() => movePage(-1)}
+                  disabled={pageIndex === 0}
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  aria-label="หน้าถัดไป"
+                  onClick={() => movePage(1)}
+                  disabled={pageIndex === pageCount - 1}
+                >
+                  →
+                </button>
+              </nav>
+            )}
+          </section>
+
+          <section className="reader-panel-section">
+            <p className="reader-panel-label">Reading Mode</p>
+            <div
+              className="reader-mode-controls"
+              role="group"
+              aria-label="โหมดอ่าน"
+            >
+              {readerModes.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className={mode === item ? 'is-active' : ''}
+                  onClick={() => setMode(item)}
+                >
+                  {readerModeLabels[item]}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="reader-panel-section reader-utility-controls">
+            <p className="reader-panel-label">Zoom</p>
+            <div>
+              <button
+                type="button"
+                aria-label="ซูมออก"
+                onClick={() => setZoom((current) => Math.max(current - 10, 70))}
+              >
+                −
+              </button>
+              <span aria-label={`ขนาดภาพ ${zoom}%`}>{zoom}%</span>
+              <button
+                type="button"
+                aria-label="ซูมเข้า"
+                onClick={() =>
+                  setZoom((current) => Math.min(current + 10, 160))
+                }
+              >
+                +
+              </button>
+            </div>
+            <button
+              className="reader-fullscreen"
+              type="button"
+              onClick={() => void readerRef.current?.requestFullscreen?.()}
+            >
+              Fullscreen
+            </button>
+          </section>
+        </aside>
+      </div>
     </main>
   );
 }

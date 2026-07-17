@@ -64,13 +64,13 @@ describe('ReaderPage', () => {
     );
 
     await screen.findByRole('heading', { name: 'ทำไมแอร์ยังขึ้น 28°C!?' });
-    fireEvent.click(screen.getByRole('button', { name: 'ถัดไป →' }));
-    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'หน้าถัดไป' }));
+    expect(screen.getByLabelText('หน้าปัจจุบัน 2 จาก 2')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'สไลด์' }));
-    expect(screen.getByRole('button', { name: 'สไลด์' })).toHaveClass(
-      'is-active',
-    );
-    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Horizontal Slide' }));
+    expect(
+      screen.getByRole('button', { name: 'Horizontal Slide' }),
+    ).toHaveClass('is-active');
+    expect(screen.getByLabelText('หน้าปัจจุบัน 2 จาก 2')).toBeInTheDocument();
   });
 });
