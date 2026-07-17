@@ -11,7 +11,7 @@ describe('reader state', () => {
 
   it('accepts only supported reading modes', () => {
     expect(isReaderMode('page')).toBe(true);
-    expect(isReaderMode('flip')).toBe(true);
+    expect(isReaderMode('slide')).toBe(true);
     expect(isReaderMode('spread')).toBe(false);
   });
 });

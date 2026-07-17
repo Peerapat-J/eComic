@@ -112,19 +112,12 @@ function Reader({
     const storedMode = window.localStorage.getItem(modeStorageKey);
     return isReaderMode(storedMode) ? storedMode : 'page';
   });
-  const canUseFlip = useCanUseFlipMode();
   const pageCount = pages.length;
   const currentPage = pages[pageIndex];
 
   useEffect(() => {
     setPageIndex((current) => clampPageIndex(current, pageCount));
   }, [pageCount]);
-
-  useEffect(() => {
-    if (mode === 'flip' && !canUseFlip) {
-      setMode('page');
-    }
-  }, [canUseFlip, mode]);
 
   useEffect(() => {
     window.localStorage.setItem(modeStorageKey, mode);
@@ -171,14 +164,6 @@ function Reader({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [pageCount]);
 
-  const selectMode = (nextMode: ReaderMode) => {
-    if (nextMode === 'flip' && !canUseFlip) {
-      setMode('page');
-      return;
-    }
-    setMode(nextMode);
-  };
-
   const movePage = (offset: number) => {
     setPageIndex((current) => clampPageIndex(current + offset, pageCount));
   };
@@ -197,11 +182,7 @@ function Reader({
     movePage(startX > endX ? 1 : -1);
   };
 
-  const readerClassName = [
-    'reader-page',
-    `reader-page--${mode}`,
-    mode === 'flip' ? 'reader-page--book' : '',
-  ]
+  const readerClassName = ['reader-page', `reader-page--${mode}`]
     .filter(Boolean)
     .join(' ');
 
@@ -236,13 +217,7 @@ function Reader({
               key={item}
               type="button"
               className={mode === item ? 'is-active' : ''}
-              disabled={item === 'flip' && !canUseFlip}
-              onClick={() => selectMode(item)}
-              title={
-                item === 'flip' && !canUseFlip
-                  ? 'อุปกรณ์นี้ใช้โหมดพลิกหน้าไม่ได้ จึงใช้ทีละหน้าแทน'
-                  : undefined
-              }
+              onClick={() => setMode(item)}
             >
               {readerModeLabels[item]}
             </button>
@@ -380,29 +355,6 @@ function ReaderStatus({
         <Link to="/">กลับไปหน้ารวมตอน</Link>
       </section>
     </main>
-  );
-}
-
-function useCanUseFlipMode() {
-  const [canUseFlip, setCanUseFlip] = useState(canUseFlipMode);
-
-  useEffect(() => {
-    if (!window.matchMedia) {
-      return;
-    }
-    const query = window.matchMedia('(min-width: 720px) and (hover: hover)');
-    const update = () => setCanUseFlip(query.matches);
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-
-  return canUseFlip;
-}
-
-function canUseFlipMode() {
-  return (
-    window.matchMedia?.('(min-width: 720px) and (hover: hover)').matches ??
-    false
   );
 }
 

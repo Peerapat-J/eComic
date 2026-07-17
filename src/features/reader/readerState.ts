@@ -1,4 +1,4 @@
-export const readerModes = ['page', 'scroll', 'slide', 'flip'] as const;
+export const readerModes = ['page', 'scroll', 'slide'] as const;
 
 export type ReaderMode = (typeof readerModes)[number];
 
@@ -6,7 +6,6 @@ export const readerModeLabels: Record<ReaderMode, string> = {
   page: 'ทีละหน้า',
   scroll: 'เลื่อนยาว',
   slide: 'สไลด์',
-  flip: 'พลิกหน้า',
 };
 
 export function clampPageIndex(index: number, pageCount: number) {
