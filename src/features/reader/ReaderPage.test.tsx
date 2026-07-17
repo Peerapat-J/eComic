@@ -93,16 +93,28 @@ describe('ReaderPage', () => {
       name: 'Reader Settings',
     });
     expect(settingsDialog).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe('hidden');
     fireEvent.click(
       within(settingsDialog).getByRole('button', { name: 'Theme' }),
     );
     fireEvent.click(
-      within(settingsDialog).getByRole('button', { name: 'GitHub Dark' }),
+      within(settingsDialog).getByRole('radio', { name: 'GitHub Dark' }),
     );
-    expect(screen.getByRole('main')).toHaveAttribute(
-      'data-reader-theme',
-      'github-dark',
+    const reader = screen.getByRole('main');
+    expect(reader).toHaveAttribute('data-reader-theme', 'github-dark');
+    expect(reader.style.getPropertyValue('--reader-bg')).toBe('#0D1117');
+
+    const readerBackgroundHex = within(settingsDialog).getByRole('textbox', {
+      name: 'Reader background hex',
+    });
+    fireEvent.change(readerBackgroundHex, { target: { value: '#123456' } });
+    fireEvent.blur(readerBackgroundHex);
+    expect(reader.style.getPropertyValue('--reader-bg')).toBe('#123456');
+
+    fireEvent.click(
+      within(settingsDialog).getByRole('button', { name: 'Reset Theme' }),
     );
+    expect(reader.style.getPropertyValue('--reader-bg')).toBe('#0D1117');
     expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
   });
 });

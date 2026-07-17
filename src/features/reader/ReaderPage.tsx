@@ -60,14 +60,541 @@ type ReaderPageProps = {
 
 type ReaderMenuName = 'page' | 'chapter' | null;
 type ReaderSettingsTab = 'page-layout' | 'theme';
-type ReaderTheme = 'default' | 'github-dark';
+type ReaderTheme =
+  | 'default'
+  | 'github-dark'
+  | 'japanese-ink'
+  | 'paper-sepia'
+  | 'midnight-blue'
+  | 'forest-green'
+  | 'solarized-dark'
+  | 'solarized-light'
+  | 'rose-pine'
+  | 'one-dark'
+  | 'temple'
+  | 'obscurange'
+  | 'notion'
+  | 'abyss'
+  | 'kimbie-dark'
+  | 'tomorrow-night-blue'
+  | 'monokai'
+  | 'quiet-light';
 type ReaderDisplayStyle = 'single' | 'long' | 'double' | 'wide';
 type ReaderDirection = 'left-to-right' | 'right-to-left';
 type ReaderProgressStyle = 'hidden' | 'lightbar' | 'normal';
 type ReaderFit = 'both' | 'no-limit' | 'width' | 'height';
+type ReaderPalette = {
+  readerBackground: string;
+  canvasBackground: string;
+  panelBackground: string;
+  controlSurface: string;
+  controlHover: string;
+  border: string;
+  primaryText: string;
+  mutedText: string;
+  accent: string;
+  selectedControl: string;
+  selectedText: string;
+  overlay: string;
+};
+type ReaderPaletteKey = keyof ReaderPalette;
+type ReaderThemePalettes = Record<ReaderTheme, ReaderPalette>;
 
 const modeStorageKey = 'ecomic.reader-mode';
 const themeStorageKey = 'ecomic.reader-theme';
+const themePalettesStorageKey = 'ecomic.reader-theme-palettes';
+
+const readerThemeDefaults: ReaderThemePalettes = {
+  default: {
+    readerBackground: '#0B0B0B',
+    canvasBackground: '#000000',
+    panelBackground: '#121318',
+    controlSurface: '#303030',
+    controlHover: '#3A3A3A',
+    border: '#3F3F3F',
+    primaryText: '#ECE9E3',
+    mutedText: '#AAA69E',
+    accent: '#E27459',
+    selectedControl: '#464A52',
+    selectedText: '#ECE9E3',
+    overlay: '#05070B',
+  },
+  'github-dark': {
+    readerBackground: '#0D1117',
+    canvasBackground: '#010409',
+    panelBackground: '#161B22',
+    controlSurface: '#21262D',
+    controlHover: '#30363D',
+    border: '#30363D',
+    primaryText: '#C9D1D9',
+    mutedText: '#8B949E',
+    accent: '#F78166',
+    selectedControl: '#30363D',
+    selectedText: '#F0F6FC',
+    overlay: '#010409',
+  },
+  'japanese-ink': {
+    readerBackground: '#141414',
+    canvasBackground: '#0C0C0C',
+    panelBackground: '#1C1C1C',
+    controlSurface: '#2A2A2A',
+    controlHover: '#343434',
+    border: '#414141',
+    primaryText: '#EDE8DE',
+    mutedText: '#B3AAA0',
+    accent: '#D9674F',
+    selectedControl: '#3A3430',
+    selectedText: '#FFF8EE',
+    overlay: '#090909',
+  },
+  'paper-sepia': {
+    readerBackground: '#F3EEE4',
+    canvasBackground: '#E6DED0',
+    panelBackground: '#ECE4D7',
+    controlSurface: '#DED3C3',
+    controlHover: '#D3C5B3',
+    border: '#B8A992',
+    primaryText: '#2D2925',
+    mutedText: '#70675E',
+    accent: '#A64B38',
+    selectedControl: '#C8B79E',
+    selectedText: '#2D2925',
+    overlay: '#3C332A',
+  },
+  'midnight-blue': {
+    readerBackground: '#0A101B',
+    canvasBackground: '#050A12',
+    panelBackground: '#111A28',
+    controlSurface: '#1A2638',
+    controlHover: '#26364E',
+    border: '#33465F',
+    primaryText: '#D9E2F0',
+    mutedText: '#9DACC2',
+    accent: '#7A9CC6',
+    selectedControl: '#304764',
+    selectedText: '#F2F6FC',
+    overlay: '#050A12',
+  },
+  'forest-green': {
+    readerBackground: '#0F1B16',
+    canvasBackground: '#07110C',
+    panelBackground: '#16251D',
+    controlSurface: '#22342A',
+    controlHover: '#2B4636',
+    border: '#355542',
+    primaryText: '#D7E6DA',
+    mutedText: '#9AAE9E',
+    accent: '#7CB88A',
+    selectedControl: '#2F4C3A',
+    selectedText: '#F0FFF2',
+    overlay: '#06100A',
+  },
+  'solarized-dark': {
+    readerBackground: '#002B36',
+    canvasBackground: '#001F27',
+    panelBackground: '#073642',
+    controlSurface: '#0B4351',
+    controlHover: '#145563',
+    border: '#2A6873',
+    primaryText: '#EEE8D5',
+    mutedText: '#93A1A1',
+    accent: '#2AA198',
+    selectedControl: '#165B68',
+    selectedText: '#FDF6E3',
+    overlay: '#001E26',
+  },
+  'solarized-light': {
+    readerBackground: '#FDF6E3',
+    canvasBackground: '#EEE8D5',
+    panelBackground: '#FDF6E3',
+    controlSurface: '#EEE8D5',
+    controlHover: '#E5DDBF',
+    border: '#C9C1AC',
+    primaryText: '#586E75',
+    mutedText: '#839496',
+    accent: '#268BD2',
+    selectedControl: '#E2D6B8',
+    selectedText: '#586E75',
+    overlay: '#586E75',
+  },
+  'rose-pine': {
+    readerBackground: '#191724',
+    canvasBackground: '#15131D',
+    panelBackground: '#1F1D2E',
+    controlSurface: '#26233A',
+    controlHover: '#393552',
+    border: '#524F67',
+    primaryText: '#E0DEF4',
+    mutedText: '#908CAA',
+    accent: '#C4A7E7',
+    selectedControl: '#403D52',
+    selectedText: '#F9F7FF',
+    overlay: '#100E17',
+  },
+  'one-dark': {
+    readerBackground: '#282C34',
+    canvasBackground: '#21252B',
+    panelBackground: '#282C34',
+    controlSurface: '#353B45',
+    controlHover: '#3E4451',
+    border: '#4B5263',
+    primaryText: '#ABB2BF',
+    mutedText: '#828997',
+    accent: '#61AFEF',
+    selectedControl: '#3E4451',
+    selectedText: '#E6EAF0',
+    overlay: '#181A1F',
+  },
+  temple: {
+    readerBackground: '#11140D',
+    canvasBackground: '#0B0E08',
+    panelBackground: '#1B2113',
+    controlSurface: '#27301A',
+    controlHover: '#354221',
+    border: '#46562D',
+    primaryText: '#E5E9D6',
+    mutedText: '#B0B99A',
+    accent: '#C7F36B',
+    selectedControl: '#3B4A26',
+    selectedText: '#FAFFE8',
+    overlay: '#080A06',
+  },
+  obscurange: {
+    readerBackground: '#17120F',
+    canvasBackground: '#0E0A08',
+    panelBackground: '#211812',
+    controlSurface: '#32241A',
+    controlHover: '#473021',
+    border: '#62422C',
+    primaryText: '#F0DDCF',
+    mutedText: '#C0A693',
+    accent: '#F5A15B',
+    selectedControl: '#523724',
+    selectedText: '#FFF4EA',
+    overlay: '#0B0705',
+  },
+  notion: {
+    readerBackground: '#F7F6F3',
+    canvasBackground: '#FFFFFF',
+    panelBackground: '#F7F6F3',
+    controlSurface: '#EFEDEA',
+    controlHover: '#E4E1DC',
+    border: '#D9D6D0',
+    primaryText: '#37352F',
+    mutedText: '#787774',
+    accent: '#9B6B3E',
+    selectedControl: '#DDD6CA',
+    selectedText: '#37352F',
+    overlay: '#5A554D',
+  },
+  abyss: {
+    readerBackground: '#000C18',
+    canvasBackground: '#00060D',
+    panelBackground: '#001122',
+    controlSurface: '#00233C',
+    controlHover: '#00335B',
+    border: '#174A70',
+    primaryText: '#C8E6FF',
+    mutedText: '#7FA9C9',
+    accent: '#4CC2FF',
+    selectedControl: '#003A63',
+    selectedText: '#E9F7FF',
+    overlay: '#00050B',
+  },
+  'kimbie-dark': {
+    readerBackground: '#221A0F',
+    canvasBackground: '#181109',
+    panelBackground: '#2A2216',
+    controlSurface: '#3A2D1C',
+    controlHover: '#4C3821',
+    border: '#66472B',
+    primaryText: '#D3AF86',
+    mutedText: '#A98B69',
+    accent: '#F0A35E',
+    selectedControl: '#543C24',
+    selectedText: '#FFE9CF',
+    overlay: '#100A05',
+  },
+  'tomorrow-night-blue': {
+    readerBackground: '#002451',
+    canvasBackground: '#001A3A',
+    panelBackground: '#00346E',
+    controlSurface: '#08467F',
+    controlHover: '#155C99',
+    border: '#2D6DA5',
+    primaryText: '#FFFFFF',
+    mutedText: '#A8C4E3',
+    accent: '#7AA6DA',
+    selectedControl: '#235F9A',
+    selectedText: '#FFFFFF',
+    overlay: '#00162F',
+  },
+  monokai: {
+    readerBackground: '#272822',
+    canvasBackground: '#1E1F1C',
+    panelBackground: '#272822',
+    controlSurface: '#3E3D32',
+    controlHover: '#49483E',
+    border: '#646358',
+    primaryText: '#F8F8F2',
+    mutedText: '#B0B09E',
+    accent: '#A6E22E',
+    selectedControl: '#565548',
+    selectedText: '#FFFFFF',
+    overlay: '#12130F',
+  },
+  'quiet-light': {
+    readerBackground: '#F5F5F5',
+    canvasBackground: '#FFFFFF',
+    panelBackground: '#F3F3F3',
+    controlSurface: '#EAEAEA',
+    controlHover: '#E1E1E1',
+    border: '#CFCFCF',
+    primaryText: '#333333',
+    mutedText: '#777777',
+    accent: '#0066BF',
+    selectedControl: '#D8E6F3',
+    selectedText: '#1F3A52',
+    overlay: '#444444',
+  },
+};
+
+const readerThemeOptions: Array<{
+  id: ReaderTheme;
+  label: string;
+  description: string;
+}> = [
+  {
+    id: 'default',
+    label: 'Default',
+    description: 'Current reader colors',
+  },
+  {
+    id: 'github-dark',
+    label: 'GitHub Dark',
+    description: 'GitHub Dark-inspired palette',
+  },
+  {
+    id: 'japanese-ink',
+    label: 'Japanese Ink',
+    description: 'Warm black with vermilion accents',
+  },
+  {
+    id: 'paper-sepia',
+    label: 'Paper / Sepia',
+    description: 'Soft paper tone for relaxed reading',
+  },
+  {
+    id: 'midnight-blue',
+    label: 'Midnight Blue',
+    description: 'Deep navy with cool blue accents',
+  },
+  {
+    id: 'forest-green',
+    label: 'Forest Green',
+    description: 'Muted evergreen for a calm reader',
+  },
+  {
+    id: 'solarized-dark',
+    label: 'Solarized Dark',
+    description: 'Classic blue-green low-contrast dark',
+  },
+  {
+    id: 'solarized-light',
+    label: 'Solarized Light',
+    description: 'Warm cream with blue-green accents',
+  },
+  {
+    id: 'rose-pine',
+    label: 'Rose Pine',
+    description: 'Soft mauve with a gentle dark base',
+  },
+  {
+    id: 'one-dark',
+    label: 'One Dark',
+    description: 'Balanced charcoal with blue accents',
+  },
+  {
+    id: 'temple',
+    label: 'Temple',
+    description: 'Near-black with vivid lime accents',
+  },
+  {
+    id: 'obscurange',
+    label: 'Obscurange',
+    description: 'Warm dark brown with orange accents',
+  },
+  {
+    id: 'notion',
+    label: 'Notion',
+    description: 'Clean off-white neutral surface',
+  },
+  {
+    id: 'abyss',
+    label: 'Abyss',
+    description: 'Inky blue-black with electric cyan',
+  },
+  {
+    id: 'kimbie-dark',
+    label: 'Kimbie Dark',
+    description: 'Earthy dark brown with warm orange',
+  },
+  {
+    id: 'tomorrow-night-blue',
+    label: 'Tomorrow Night Blue',
+    description: 'Classic deep blue night palette',
+  },
+  {
+    id: 'monokai',
+    label: 'Monokai',
+    description: 'High-contrast charcoal with lime green',
+  },
+  {
+    id: 'quiet-light',
+    label: 'Quiet Light',
+    description: 'Clean bright white with soft gray',
+  },
+];
+
+const readerPaletteFields: Array<{
+  key: ReaderPaletteKey;
+  label: string;
+  description: string;
+}> = [
+  {
+    key: 'readerBackground',
+    label: 'Reader background',
+    description: 'Outside the comic canvas',
+  },
+  {
+    key: 'canvasBackground',
+    label: 'Canvas background',
+    description: 'Behind the comic pages',
+  },
+  {
+    key: 'panelBackground',
+    label: 'Panel / modal',
+    description: 'Reader panel and settings surface',
+  },
+  {
+    key: 'controlSurface',
+    label: 'Control surface',
+    description: 'Default button background',
+  },
+  {
+    key: 'controlHover',
+    label: 'Control hover',
+    description: 'Hover and focus background',
+  },
+  {
+    key: 'border',
+    label: 'Border / separator',
+    description: 'Lines, borders, and dividers',
+  },
+  {
+    key: 'primaryText',
+    label: 'Primary text',
+    description: 'Main labels and values',
+  },
+  {
+    key: 'mutedText',
+    label: 'Muted text',
+    description: 'Secondary labels and hints',
+  },
+  {
+    key: 'accent',
+    label: 'Accent',
+    description: 'Series title and selected accents',
+  },
+  {
+    key: 'selectedControl',
+    label: 'Selected control',
+    description: 'Selected buttons and setting tabs',
+  },
+  {
+    key: 'selectedText',
+    label: 'Selected text',
+    description: 'Text on selected controls',
+  },
+  {
+    key: 'overlay',
+    label: 'Overlay',
+    description: 'Background behind Reader Settings',
+  },
+];
+
+const readerPaletteKeys = Object.keys(
+  readerThemeDefaults.default,
+) as ReaderPaletteKey[];
+
+function isHexColor(value: unknown): value is string {
+  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+}
+
+function isReaderTheme(value: string | null): value is ReaderTheme {
+  return readerThemeOptions.some((theme) => theme.id === value);
+}
+
+function readStoredThemePalettes(): ReaderThemePalettes {
+  const storedPalettes = window.localStorage.getItem(themePalettesStorageKey);
+  if (!storedPalettes) {
+    return readerThemeDefaults;
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(storedPalettes);
+    if (!parsed || typeof parsed !== 'object') {
+      return readerThemeDefaults;
+    }
+
+    const stored = parsed as Record<string, unknown>;
+
+    return readerThemeOptions.reduce(
+      (palettes, { id }) => ({
+        ...palettes,
+        [id]: mergePalette(readerThemeDefaults[id], stored[id]),
+      }),
+      {} as ReaderThemePalettes,
+    );
+  } catch {
+    return readerThemeDefaults;
+  }
+}
+
+function mergePalette(
+  fallback: ReaderPalette,
+  savedPalette: unknown,
+): ReaderPalette {
+  if (!savedPalette || typeof savedPalette !== 'object') {
+    return fallback;
+  }
+
+  const savedColors = savedPalette as Record<string, unknown>;
+  return readerPaletteKeys.reduce(
+    (palette, key) => ({
+      ...palette,
+      [key]: isHexColor(savedColors[key]) ? savedColors[key] : fallback[key],
+    }),
+    fallback,
+  );
+}
+
+function readerPaletteStyle(palette: ReaderPalette): CSSProperties {
+  return {
+    '--reader-bg': palette.readerBackground,
+    '--reader-canvas': palette.canvasBackground,
+    '--reader-panel': palette.panelBackground,
+    '--reader-control': palette.controlSurface,
+    '--reader-control-hover': palette.controlHover,
+    '--reader-border': palette.border,
+    '--reader-text': palette.primaryText,
+    '--reader-muted': palette.mutedText,
+    '--reader-accent': palette.accent,
+    '--reader-selected': palette.selectedControl,
+    '--reader-selected-text': palette.selectedText,
+    '--reader-overlay': palette.overlay,
+  } as CSSProperties;
+}
 
 export function ReaderPage({ repository }: ReaderPageProps) {
   const { seriesSlug, episodeSlug } = useParams();
@@ -168,8 +695,11 @@ function Reader({
     useState<ReaderProgressStyle>('normal');
   const [theme, setTheme] = useState<ReaderTheme>(() => {
     const storedTheme = window.localStorage.getItem(themeStorageKey);
-    return storedTheme === 'github-dark' ? 'github-dark' : 'default';
+    return isReaderTheme(storedTheme) ? storedTheme : 'default';
   });
+  const [themePalettes, setThemePalettes] = useState<ReaderThemePalettes>(
+    readStoredThemePalettes,
+  );
   const [openReaderMenu, setOpenReaderMenu] = useState<ReaderMenuName>(null);
   const [mode, setMode] = useState<ReaderMode>(() => {
     const storedMode = window.localStorage.getItem(modeStorageKey);
@@ -189,6 +719,29 @@ function Reader({
   useEffect(() => {
     window.localStorage.setItem(themeStorageKey, theme);
   }, [theme]);
+
+  useEffect(() => {
+    window.localStorage.setItem(
+      themePalettesStorageKey,
+      JSON.stringify(themePalettes),
+    );
+  }, [themePalettes]);
+
+  useEffect(() => {
+    if (!isSettingsDialogOpen) {
+      return;
+    }
+
+    const bodyOverflow = document.body.style.overflow;
+    const documentOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = bodyOverflow;
+      document.documentElement.style.overflow = documentOverflow;
+    };
+  }, [isSettingsDialogOpen]);
 
   useEffect(() => {
     if (!currentPage || mode === 'scroll') {
@@ -293,6 +846,29 @@ function Reader({
   const cycleProgressStyle = () => {
     setProgressStyle((current) => (current === 'normal' ? 'hidden' : 'normal'));
   };
+  const updateThemeColor = (
+    targetTheme: ReaderTheme,
+    color: ReaderPaletteKey,
+    value: string,
+  ) => {
+    if (!isHexColor(value)) {
+      return;
+    }
+
+    setThemePalettes((current) => ({
+      ...current,
+      [targetTheme]: {
+        ...current[targetTheme],
+        [color]: value.toUpperCase(),
+      },
+    }));
+  };
+  const resetThemePalette = (targetTheme: ReaderTheme) => {
+    setThemePalettes((current) => ({
+      ...current,
+      [targetTheme]: readerThemeDefaults[targetTheme],
+    }));
+  };
   const displayControl =
     displayStyle === 'wide'
       ? { label: 'Wide Strip', Icon: SquareSplitHorizontal }
@@ -324,6 +900,7 @@ function Reader({
       className={readerClassName}
       data-reader-theme={theme}
       data-reader-fit={fit}
+      style={readerPaletteStyle(themePalettes[theme])}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
@@ -594,6 +1171,7 @@ function Reader({
           progressStyle={progressStyle}
           readingDirection={readingDirection}
           theme={theme}
+          themePalettes={themePalettes}
           onClose={() => setIsSettingsDialogOpen(false)}
           onSelectDisplayStyle={selectDisplayStyle}
           onSelectHeaderHidden={setIsHeaderHidden}
@@ -601,6 +1179,8 @@ function Reader({
           onSelectReadingDirection={setReadingDirection}
           onSelectTab={setSettingsTab}
           onSelectTheme={setTheme}
+          onResetTheme={resetThemePalette}
+          onUpdateThemeColor={updateThemeColor}
           onFitBoth={() => {
             setFit('both');
             setZoom(100);
@@ -641,6 +1221,7 @@ function ReaderSettingsDialog({
   progressStyle,
   readingDirection,
   theme,
+  themePalettes,
   onClose,
   onFitBoth,
   onSelectDisplayStyle,
@@ -649,6 +1230,8 @@ function ReaderSettingsDialog({
   onSelectReadingDirection,
   onSelectTab,
   onSelectTheme,
+  onResetTheme,
+  onUpdateThemeColor,
 }: {
   activeTab: ReaderSettingsTab;
   displayStyle: ReaderDisplayStyle;
@@ -656,6 +1239,7 @@ function ReaderSettingsDialog({
   progressStyle: ReaderProgressStyle;
   readingDirection: ReaderDirection;
   theme: ReaderTheme;
+  themePalettes: ReaderThemePalettes;
   onClose: () => void;
   onFitBoth: () => void;
   onSelectDisplayStyle: (style: ReaderDisplayStyle) => void;
@@ -664,6 +1248,12 @@ function ReaderSettingsDialog({
   onSelectReadingDirection: (direction: ReaderDirection) => void;
   onSelectTab: (tab: ReaderSettingsTab) => void;
   onSelectTheme: (theme: ReaderTheme) => void;
+  onResetTheme: (theme: ReaderTheme) => void;
+  onUpdateThemeColor: (
+    theme: ReaderTheme,
+    color: ReaderPaletteKey,
+    value: string,
+  ) => void;
 }) {
   return (
     <div
@@ -719,7 +1309,13 @@ function ReaderSettingsDialog({
                 onSelectReadingDirection={onSelectReadingDirection}
               />
             ) : (
-              <ThemeSettings theme={theme} onSelectTheme={onSelectTheme} />
+              <ThemeSettings
+                theme={theme}
+                palettes={themePalettes}
+                onResetTheme={onResetTheme}
+                onSelectTheme={onSelectTheme}
+                onUpdateThemeColor={onUpdateThemeColor}
+              />
             )}
           </div>
         </div>
@@ -815,29 +1411,118 @@ function PageLayoutSettings({
 
 function ThemeSettings({
   theme,
+  palettes,
+  onResetTheme,
   onSelectTheme,
+  onUpdateThemeColor,
 }: {
   theme: ReaderTheme;
+  palettes: ReaderThemePalettes;
+  onResetTheme: (theme: ReaderTheme) => void;
   onSelectTheme: (theme: ReaderTheme) => void;
+  onUpdateThemeColor: (
+    theme: ReaderTheme,
+    color: ReaderPaletteKey,
+    value: string,
+  ) => void;
 }) {
+  const palette = palettes[theme];
+  const selectedTheme = readerThemeOptions.find(
+    (option) => option.id === theme,
+  );
+
   return (
     <div className="reader-theme-settings">
-      <p>Choose a saved color preference. Palette application comes next.</p>
-      <ThemeOption
-        description="Current reader colors"
-        label="Default"
-        swatches={['#0b0b0b', '#121318', '#303030', '#e27459']}
-        selected={theme === 'default'}
-        onSelect={() => onSelectTheme('default')}
-      />
-      <ThemeOption
-        description="GitHub Dark-inspired palette"
-        label="GitHub Dark"
-        swatches={['#0d1117', '#161b22', '#21262d', '#f78166']}
-        selected={theme === 'github-dark'}
-        onSelect={() => onSelectTheme('github-dark')}
-      />
+      <p>Choose a theme, then adjust its saved colors.</p>
+      <div className="reader-theme-picker" role="radiogroup" aria-label="Theme">
+        {readerThemeOptions.map((option) => (
+          <ThemeOption
+            key={option.id}
+            description={option.description}
+            label={option.label}
+            selected={theme === option.id}
+            swatches={themeSwatches(palettes[option.id])}
+            onSelect={() => onSelectTheme(option.id)}
+          />
+        ))}
+      </div>
+      <section className="reader-theme-editor" aria-label="Theme colors">
+        <div className="reader-theme-editor-heading">
+          <div>
+            <h3>Editing {selectedTheme?.label}</h3>
+            <p>Changes apply to this reader immediately.</p>
+          </div>
+          <button type="button" onClick={() => onResetTheme(theme)}>
+            Reset Theme
+          </button>
+        </div>
+        <div className="reader-theme-color-list">
+          {readerPaletteFields.map(({ key, label, description }) => (
+            <ThemeColorField
+              key={`${theme}-${key}-${palette[key]}`}
+              description={description}
+              label={label}
+              value={palette[key]}
+              onChange={(value) => onUpdateThemeColor(theme, key, value)}
+            />
+          ))}
+        </div>
+      </section>
     </div>
+  );
+}
+
+function themeSwatches(palette: ReaderPalette): string[] {
+  return [
+    palette.readerBackground,
+    palette.canvasBackground,
+    palette.panelBackground,
+    palette.controlSurface,
+    palette.primaryText,
+    palette.accent,
+  ];
+}
+
+function ThemeColorField({
+  description,
+  label,
+  value,
+  onChange,
+}: {
+  description: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="reader-theme-color-field" title={description}>
+      <span className="reader-theme-color-copy">
+        <strong>{label}</strong>
+        <small>{description}</small>
+      </span>
+      <span className="reader-theme-color-inputs">
+        <span
+          className="reader-theme-color-swatch"
+          style={{ '--reader-theme-swatch': value } as CSSProperties}
+        >
+          <input
+            aria-label={`${label} color picker`}
+            type="color"
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </span>
+        <input
+          key={value}
+          aria-label={`${label} hex`}
+          defaultValue={value}
+          inputMode="text"
+          maxLength={7}
+          type="text"
+          onBlur={(event) => onChange(event.target.value)}
+        />
+      </span>
+    </label>
   );
 }
 
@@ -901,16 +1586,21 @@ function ThemeOption({
       }
       type="button"
       aria-label={label}
+      aria-checked={selected}
       aria-pressed={selected}
+      role="radio"
       onClick={onSelect}
     >
       <span className="reader-theme-option-copy">
         <strong>{label}</strong>
         <small>{description}</small>
       </span>
+      {selected && (
+        <Check className="reader-theme-option-check" aria-hidden="true" />
+      )}
       <span className="reader-theme-swatches" aria-hidden="true">
-        {swatches.map((color) => (
-          <span key={color} style={{ backgroundColor: color }} />
+        {swatches.map((color, index) => (
+          <span key={`${color}-${index}`} style={{ backgroundColor: color }} />
         ))}
       </span>
     </button>
