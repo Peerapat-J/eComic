@@ -25,11 +25,18 @@ export interface ContentRepository {
   listPublishedEpisodePages(episodeId: string): Promise<ComicEpisodePage[]>;
 }
 
+export function isSupabaseConfigured() {
+  const url = import.meta.env.VITE_SUPABASE_URL;
+  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+  return Boolean(url && anonKey);
+}
+
 function readConfiguration() {
   const url = import.meta.env.VITE_SUPABASE_URL;
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-  if (!url || !anonKey) {
+  if (!isSupabaseConfigured() || !url || !anonKey) {
     throw new ContentRepositoryError(
       'ยังไม่ได้ตั้งค่า Supabase สำหรับโหลดเนื้อหาการ์ตูน',
     );

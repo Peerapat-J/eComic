@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import App from './App';
 
 describe('App', () => {
-  it('renders the eComic landing page', () => {
+  it('renders the eComic landing page', async () => {
     render(
       <MemoryRouter>
         <App />
@@ -12,8 +12,8 @@ describe('App', () => {
     );
 
     expect(
-      screen.getByRole('heading', {
-        name: 'การ์ตูนความรู้เพื่อโรงเรียนที่ยั่งยืน',
+      await screen.findByRole('heading', {
+        name: 'ห้องเรียนประหยัดพลังงาน',
       }),
     ).toBeInTheDocument();
   });
