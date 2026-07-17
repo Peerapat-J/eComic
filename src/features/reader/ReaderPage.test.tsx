@@ -77,7 +77,11 @@ describe('ReaderPage', () => {
       screen.getByRole('link', { name: 'ห้องเรียนประหยัดพลังงาน' }),
     ).toHaveAttribute('href', '/');
     fireEvent.click(screen.getByRole('button', { name: 'หน้าถัดไป' }));
-    expect(screen.getByRole('combobox', { name: 'Page' })).toHaveValue('1');
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('2');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Page' }));
+    fireEvent.click(screen.getByRole('option', { name: '1' }));
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
 
     fireEvent.click(screen.getByRole('button', { name: 'Close reader panel' }));
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
@@ -89,6 +93,6 @@ describe('ReaderPage', () => {
     expect(
       screen.getByRole('button', { name: 'Horizontal Slide' }),
     ).toHaveClass('is-active');
-    expect(screen.getByRole('combobox', { name: 'Page' })).toHaveValue('1');
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
   });
 });

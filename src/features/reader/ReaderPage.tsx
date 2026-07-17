@@ -5,7 +5,16 @@ import {
   type CSSProperties,
   type TouchEvent,
 } from 'react';
-import { BookOpen, FileText, Menu, Pin, PinOff, X } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
+  FileText,
+  Menu,
+  Pin,
+  PinOff,
+  X,
+} from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import type { ContentRepository } from '../../lib/content/contentRepository';
 import type {
@@ -36,6 +45,8 @@ type ReaderState =
 type ReaderPageProps = {
   repository?: ContentRepository;
 };
+
+type ReaderMenuName = 'page' | 'chapter' | null;
 
 const modeStorageKey = 'ecomic.reader-mode';
 
@@ -129,6 +140,7 @@ function Reader({
   const [isPanelOpen, setIsPanelOpen] = useState(true);
   const [isPinActive, setIsPinActive] = useState(true);
   const [isReaderSettingsOpen, setIsReaderSettingsOpen] = useState(false);
+  const [openReaderMenu, setOpenReaderMenu] = useState<ReaderMenuName>(null);
   const [mode, setMode] = useState<ReaderMode>(() => {
     const storedMode = window.localStorage.getItem(modeStorageKey);
     return isReaderMode(storedMode) ? storedMode : 'page';
@@ -324,22 +336,36 @@ function Reader({
                 >
                   ‹
                 </button>
-                <label className="reader-select-control">
-                  <span>Page</span>
-                  <select
-                    value={pageIndex}
-                    aria-label="Page"
-                    onChange={(event) =>
-                      setPageIndex(Number(event.target.value))
-                    }
-                  >
-                    {pages.map((page, index) => (
-                      <option key={page.id} value={index}>
-                        {page.page_number}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <ReaderMenu
+                  label="Page"
+                  value={String(currentPage?.page_number ?? '—')}
+                  isOpen={openReaderMenu === 'page'}
+                  onToggle={() =>
+                    setOpenReaderMenu((current) =>
+                      current === 'page' ? null : 'page',
+                    )
+                  }
+                >
+                  {pages.map((page, index) => (
+                    <button
+                      key={page.id}
+                      type="button"
+                      role="option"
+                      aria-selected={index === pageIndex}
+                      className={
+                        index === pageIndex
+                          ? 'reader-menu-option is-selected'
+                          : 'reader-menu-option'
+                      }
+                      onClick={() => {
+                        setPageIndex(index);
+                        setOpenReaderMenu(null);
+                      }}
+                    >
+                      {page.page_number}
+                    </button>
+                  ))}
+                </ReaderMenu>
                 <button
                   type="button"
                   aria-label="หน้าถัดไป"
@@ -353,14 +379,26 @@ function Reader({
                 <button type="button" aria-label="ตอนก่อนหน้า" disabled>
                   ‹
                 </button>
-                <label className="reader-select-control">
-                  <span>Chapter</span>
-                  <select value={episode.id} aria-label="Chapter" disabled>
-                    <option value={episode.id}>
-                      Chapter {episode.episode_number}
-                    </option>
-                  </select>
-                </label>
+                <ReaderMenu
+                  label="Chapter"
+                  value={`Chapter ${episode.episode_number}`}
+                  isOpen={openReaderMenu === 'chapter'}
+                  onToggle={() =>
+                    setOpenReaderMenu((current) =>
+                      current === 'chapter' ? null : 'chapter',
+                    )
+                  }
+                >
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected="true"
+                    className="reader-menu-option is-selected"
+                    onClick={() => setOpenReaderMenu(null)}
+                  >
+                    Chapter {episode.episode_number}
+                  </button>
+                </ReaderMenu>
                 <button type="button" aria-label="ตอนถัดไป" disabled>
                   ›
                 </button>
@@ -508,6 +546,55 @@ function ComicPageImage({
         decoding="async"
       />
     </figure>
+  );
+}
+
+function ReaderMenu({
+  label,
+  value,
+  isOpen,
+  onToggle,
+  children,
+}: {
+  label: 'Page' | 'Chapter';
+  value: string;
+  isOpen: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  const menuId = `reader-${label.toLowerCase()}-menu`;
+
+  return (
+    <div
+      className={
+        isOpen
+          ? 'reader-select-control reader-select-control--open'
+          : 'reader-select-control'
+      }
+    >
+      <button
+        className="reader-select-trigger"
+        type="button"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={menuId}
+        onClick={onToggle}
+      >
+        <span className="reader-select-label">{label}</span>
+        <span className="reader-select-value">{value}</span>
+        {isOpen ? (
+          <ChevronUp aria-hidden="true" />
+        ) : (
+          <ChevronDown aria-hidden="true" />
+        )}
+      </button>
+      {isOpen && (
+        <div className="reader-select-menu" id={menuId} role="listbox">
+          {children}
+        </div>
+      )}
+    </div>
   );
 }
 
