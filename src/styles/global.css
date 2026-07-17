@@ -1,0 +1,46 @@
+:root {
+  color: #1f2937;
+  background: #f8fafc;
+  font-family: Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.landing-page {
+  display: grid;
+  max-width: 44rem;
+  min-height: 100vh;
+  align-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  margin: 0 auto;
+}
+
+.landing-page h1,
+.landing-page p {
+  margin: 0;
+}
+
+.eyebrow {
+  color: #047857;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
