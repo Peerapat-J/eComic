@@ -78,6 +78,22 @@ describe('content mapper', () => {
       orderSeries([mapSeries(seriesRow), firstSeries]).map((item) => item.id),
     ).toEqual(['series-2', 'series-1']);
     expect(
+      orderSeries([
+        {
+          ...mapSeries(seriesRow),
+          id: 'series-z',
+          title: 'Zebra',
+          display_order: 3,
+        },
+        {
+          ...mapSeries(seriesRow),
+          id: 'series-a',
+          title: 'Apple',
+          display_order: 3,
+        },
+      ]).map((item) => item.id),
+    ).toEqual(['series-a', 'series-z']);
+    expect(
       orderEpisodes([mapEpisode(episodeRow), firstEpisode]).map(
         (item) => item.id,
       ),

@@ -60,7 +60,9 @@ export function mapEpisodePage(row: EpisodePageRow): ComicEpisodePage {
 
 export function orderSeries(series: ComicSeries[]): ComicSeries[] {
   return [...series].sort(
-    (left, right) => left.display_order - right.display_order,
+    (left, right) =>
+      left.display_order - right.display_order ||
+      left.title.localeCompare(right.title),
   );
 }
 
