@@ -6,15 +6,31 @@ import {
   type TouchEvent,
 } from 'react';
 import {
+  Ban,
   BookOpen,
+  Check,
+  CircleArrowLeft,
+  CircleArrowRight,
   ChevronDown,
   ChevronUp,
   ChevronLeft,
   ChevronRight,
+  FileHeart,
   FileText,
+  Maximize,
   Menu,
+  MessagesSquare,
+  Minus,
+  MoveHorizontal,
+  MoveVertical,
+  PanelTop,
   Pin,
   PinOff,
+  RectangleEllipsis,
+  Settings,
+  Square,
+  SquareSplitHorizontal,
+  SquareSplitVertical,
   X,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
@@ -25,13 +41,7 @@ import type {
   ComicSeries,
 } from '../../lib/content/types';
 import { getHomeContentRepository } from '../home/contentSource';
-import {
-  clampPageIndex,
-  isReaderMode,
-  readerModeLabels,
-  readerModes,
-  type ReaderMode,
-} from './readerState';
+import { clampPageIndex, isReaderMode, type ReaderMode } from './readerState';
 
 type ReaderState =
   | { status: 'loading' }
@@ -49,8 +59,15 @@ type ReaderPageProps = {
 };
 
 type ReaderMenuName = 'page' | 'chapter' | null;
+type ReaderSettingsTab = 'page-layout' | 'theme';
+type ReaderTheme = 'default' | 'github-dark';
+type ReaderDisplayStyle = 'single' | 'long' | 'double' | 'wide';
+type ReaderDirection = 'left-to-right' | 'right-to-left';
+type ReaderProgressStyle = 'hidden' | 'lightbar' | 'normal';
+type ReaderFit = 'both' | 'no-limit' | 'width' | 'height';
 
 const modeStorageKey = 'ecomic.reader-mode';
+const themeStorageKey = 'ecomic.reader-theme';
 
 export function ReaderPage({ repository }: ReaderPageProps) {
   const { seriesSlug, episodeSlug } = useParams();
@@ -133,7 +150,6 @@ function Reader({
   episode: ComicEpisode;
   pages: ComicEpisodePage[];
 }) {
-  const readerRef = useRef<HTMLElement>(null);
   const slideRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
@@ -141,7 +157,19 @@ function Reader({
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const [isPanelOpen, setIsPanelOpen] = useState(true);
   const [isPinActive, setIsPinActive] = useState(true);
-  const [isReaderSettingsOpen, setIsReaderSettingsOpen] = useState(false);
+  const [isSettingsDialogOpen, setIsSettingsDialogOpen] = useState(false);
+  const [settingsTab, setSettingsTab] =
+    useState<ReaderSettingsTab>('page-layout');
+  const [displayStyle, setDisplayStyle] = useState<ReaderDisplayStyle>('long');
+  const [fit, setFit] = useState<ReaderFit>('both');
+  const [readingDirection, setReadingDirection] =
+    useState<ReaderDirection>('left-to-right');
+  const [progressStyle, setProgressStyle] =
+    useState<ReaderProgressStyle>('normal');
+  const [theme, setTheme] = useState<ReaderTheme>(() => {
+    const storedTheme = window.localStorage.getItem(themeStorageKey);
+    return storedTheme === 'github-dark' ? 'github-dark' : 'default';
+  });
   const [openReaderMenu, setOpenReaderMenu] = useState<ReaderMenuName>(null);
   const [mode, setMode] = useState<ReaderMode>(() => {
     const storedMode = window.localStorage.getItem(modeStorageKey);
@@ -157,6 +185,10 @@ function Reader({
   useEffect(() => {
     window.localStorage.setItem(modeStorageKey, mode);
   }, [mode]);
+
+  useEffect(() => {
+    window.localStorage.setItem(themeStorageKey, theme);
+  }, [theme]);
 
   useEffect(() => {
     if (!currentPage || mode === 'scroll') {
@@ -224,11 +256,74 @@ function Reader({
     ? 'reader-layout'
     : 'reader-layout reader-layout--panel-closed';
   const PinToggleIcon = isPinActive ? Pin : PinOff;
+  const selectDisplayStyle = (style: ReaderDisplayStyle) => {
+    setDisplayStyle(style);
+    if (style === 'single') {
+      setMode('page');
+    }
+    if (style === 'long' || style === 'wide') {
+      setMode('scroll');
+    }
+  };
+  const cycleDisplayStyle = () => {
+    const nextStyle =
+      displayStyle === 'long'
+        ? 'wide'
+        : displayStyle === 'wide'
+          ? 'single'
+          : 'long';
+    selectDisplayStyle(nextStyle);
+  };
+  const cycleFit = () => {
+    setFit((current) => {
+      if (current === 'both') {
+        return 'no-limit';
+      }
+      if (current === 'no-limit') {
+        return 'width';
+      }
+      return current === 'width' ? 'height' : 'both';
+    });
+  };
+  const cycleReadingDirection = () => {
+    setReadingDirection((current) =>
+      current === 'left-to-right' ? 'right-to-left' : 'left-to-right',
+    );
+  };
+  const cycleProgressStyle = () => {
+    setProgressStyle((current) => (current === 'normal' ? 'hidden' : 'normal'));
+  };
+  const displayControl =
+    displayStyle === 'wide'
+      ? { label: 'Wide Strip', Icon: SquareSplitHorizontal }
+      : displayStyle === 'single'
+        ? { label: 'Single Page', Icon: FileHeart }
+        : { label: 'Long Strip', Icon: SquareSplitVertical };
+  const fitControl =
+    fit === 'no-limit'
+      ? { label: 'No Limit', Icon: Ban }
+      : fit === 'width'
+        ? { label: 'Fit Width', Icon: MoveHorizontal }
+        : fit === 'height'
+          ? { label: 'Fit Height', Icon: MoveVertical }
+          : { label: 'Fit Both', Icon: Maximize };
+  const directionControl =
+    readingDirection === 'left-to-right'
+      ? { label: 'Left To Right', Icon: CircleArrowRight }
+      : { label: 'Right To Left', Icon: CircleArrowLeft };
+  const headerControl = isHeaderHidden
+    ? { label: 'Header Shown', Icon: PanelTop }
+    : { label: 'Header Hidden', Icon: Square };
+  const progressControl =
+    progressStyle === 'hidden'
+      ? { label: 'Progress Hidden', Icon: Minus }
+      : { label: 'Normal Progress', Icon: RectangleEllipsis };
 
   return (
     <main
-      ref={readerRef}
       className={readerClassName}
+      data-reader-theme={theme}
+      data-reader-fit={fit}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
@@ -424,118 +519,94 @@ function Reader({
 
             <section className="reader-panel-section reader-comments-section">
               <button className="reader-comments-button" type="button">
-                ▢ <span>0 comments</span>
+                <MessagesSquare aria-hidden="true" /> <span>0 comments</span>
               </button>
             </section>
 
             <section className="reader-panel-section reader-settings-section">
               <button
-                className={
-                  mode === 'scroll'
-                    ? 'reader-setting-row is-active'
-                    : 'reader-setting-row'
-                }
+                className="reader-setting-row"
                 type="button"
-                onClick={() => setMode('scroll')}
+                onClick={cycleDisplayStyle}
               >
-                ↕ <span>Long Strip</span>
+                <displayControl.Icon aria-hidden="true" />
+                <span>{displayControl.label}</span>
               </button>
               <div className="reader-setting-split">
                 <button
                   className="reader-setting-row"
                   type="button"
-                  onClick={() => setZoom(100)}
+                  onClick={cycleFit}
                 >
-                  ⛶ <span>Fit Both</span>
+                  <fitControl.Icon aria-hidden="true" />
+                  <span>{fitControl.label}</span>
                 </button>
                 <button type="button" aria-label="Fit options">
-                  ⚙
-                </button>
-              </div>
-              <button className="reader-setting-row" type="button">
-                → <span>Left To Right</span>
-              </button>
-              <button
-                className={
-                  isHeaderHidden
-                    ? 'reader-setting-row is-active'
-                    : 'reader-setting-row'
-                }
-                type="button"
-                onClick={() => setIsHeaderHidden((current) => !current)}
-              >
-                □ <span>Header Hidden</span>
-              </button>
-              <div className="reader-setting-split">
-                <button className="reader-setting-row" type="button">
-                  ━ <span>Normal Progress</span>
-                </button>
-                <button type="button" aria-label="Progress options">
-                  ⚙
-                </button>
-              </div>
-              <button
-                className={
-                  isReaderSettingsOpen
-                    ? 'reader-setting-row is-active'
-                    : 'reader-setting-row'
-                }
-                type="button"
-                aria-label="Reader Settings"
-                onClick={() => setIsReaderSettingsOpen((current) => !current)}
-              >
-                ⚙ <span>Reader Settings</span>
-              </button>
-              {isReaderSettingsOpen && (
-                <div
-                  className="reader-mode-controls"
-                  role="group"
-                  aria-label="Reading modes"
-                >
-                  {readerModes.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      className={mode === item ? 'is-active' : ''}
-                      onClick={() => setMode(item)}
-                    >
-                      {readerModeLabels[item]}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div className="reader-utility-controls">
-                <button
-                  type="button"
-                  aria-label="ซูมออก"
-                  onClick={() =>
-                    setZoom((current) => Math.max(current - 10, 70))
-                  }
-                >
-                  −
-                </button>
-                <span aria-label={`ขนาดภาพ ${zoom}%`}>{zoom}%</span>
-                <button
-                  type="button"
-                  aria-label="ซูมเข้า"
-                  onClick={() =>
-                    setZoom((current) => Math.min(current + 10, 160))
-                  }
-                >
-                  +
+                  <Settings aria-hidden="true" />
                 </button>
               </div>
               <button
                 className="reader-setting-row"
                 type="button"
-                onClick={() => void readerRef.current?.requestFullscreen?.()}
+                onClick={cycleReadingDirection}
               >
-                ⛶ <span>Fullscreen</span>
+                <directionControl.Icon aria-hidden="true" />
+                <span>{directionControl.label}</span>
+              </button>
+              <button
+                className="reader-setting-row"
+                type="button"
+                onClick={() => setIsHeaderHidden((current) => !current)}
+              >
+                <headerControl.Icon aria-hidden="true" />
+                <span>{headerControl.label}</span>
+              </button>
+              <div className="reader-setting-split">
+                <button
+                  className="reader-setting-row"
+                  type="button"
+                  onClick={cycleProgressStyle}
+                >
+                  <progressControl.Icon aria-hidden="true" />
+                  <span>{progressControl.label}</span>
+                </button>
+                <button type="button" aria-label="Progress options">
+                  <Settings aria-hidden="true" />
+                </button>
+              </div>
+              <button
+                className="reader-setting-row"
+                type="button"
+                aria-label="Reader Settings"
+                onClick={() => setIsSettingsDialogOpen(true)}
+              >
+                <Settings aria-hidden="true" /> <span>Reader Settings</span>
               </button>
             </section>
           </aside>
         )}
       </div>
+      {isSettingsDialogOpen && (
+        <ReaderSettingsDialog
+          activeTab={settingsTab}
+          displayStyle={displayStyle}
+          isHeaderHidden={isHeaderHidden}
+          progressStyle={progressStyle}
+          readingDirection={readingDirection}
+          theme={theme}
+          onClose={() => setIsSettingsDialogOpen(false)}
+          onSelectDisplayStyle={selectDisplayStyle}
+          onSelectHeaderHidden={setIsHeaderHidden}
+          onSelectProgressStyle={setProgressStyle}
+          onSelectReadingDirection={setReadingDirection}
+          onSelectTab={setSettingsTab}
+          onSelectTheme={setTheme}
+          onFitBoth={() => {
+            setFit('both');
+            setZoom(100);
+          }}
+        />
+      )}
     </main>
   );
 }
@@ -560,6 +631,289 @@ function ComicPageImage({
         decoding="async"
       />
     </figure>
+  );
+}
+
+function ReaderSettingsDialog({
+  activeTab,
+  displayStyle,
+  isHeaderHidden,
+  progressStyle,
+  readingDirection,
+  theme,
+  onClose,
+  onFitBoth,
+  onSelectDisplayStyle,
+  onSelectHeaderHidden,
+  onSelectProgressStyle,
+  onSelectReadingDirection,
+  onSelectTab,
+  onSelectTheme,
+}: {
+  activeTab: ReaderSettingsTab;
+  displayStyle: ReaderDisplayStyle;
+  isHeaderHidden: boolean;
+  progressStyle: ReaderProgressStyle;
+  readingDirection: ReaderDirection;
+  theme: ReaderTheme;
+  onClose: () => void;
+  onFitBoth: () => void;
+  onSelectDisplayStyle: (style: ReaderDisplayStyle) => void;
+  onSelectHeaderHidden: (isHidden: boolean) => void;
+  onSelectProgressStyle: (style: ReaderProgressStyle) => void;
+  onSelectReadingDirection: (direction: ReaderDirection) => void;
+  onSelectTab: (tab: ReaderSettingsTab) => void;
+  onSelectTheme: (theme: ReaderTheme) => void;
+}) {
+  return (
+    <div
+      className="reader-settings-backdrop"
+      role="presentation"
+      onClick={onClose}
+    >
+      <section
+        className="reader-settings-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reader-settings-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="reader-settings-dialog-header">
+          <h2 id="reader-settings-title">Reader Settings</h2>
+          <button
+            type="button"
+            aria-label="Close reader settings"
+            onClick={onClose}
+          >
+            <X aria-hidden="true" />
+          </button>
+        </header>
+        <div className="reader-settings-dialog-body">
+          <nav className="reader-settings-tabs" aria-label="Reader settings">
+            <button
+              className={activeTab === 'page-layout' ? 'is-active' : undefined}
+              type="button"
+              onClick={() => onSelectTab('page-layout')}
+            >
+              Page Layout
+            </button>
+            <button
+              className={activeTab === 'theme' ? 'is-active' : undefined}
+              type="button"
+              onClick={() => onSelectTab('theme')}
+            >
+              Theme
+            </button>
+          </nav>
+          <div className="reader-settings-content">
+            {activeTab === 'page-layout' ? (
+              <PageLayoutSettings
+                displayStyle={displayStyle}
+                isHeaderHidden={isHeaderHidden}
+                progressStyle={progressStyle}
+                readingDirection={readingDirection}
+                onFitBoth={onFitBoth}
+                onSelectDisplayStyle={onSelectDisplayStyle}
+                onSelectHeaderHidden={onSelectHeaderHidden}
+                onSelectProgressStyle={onSelectProgressStyle}
+                onSelectReadingDirection={onSelectReadingDirection}
+              />
+            ) : (
+              <ThemeSettings theme={theme} onSelectTheme={onSelectTheme} />
+            )}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function PageLayoutSettings({
+  displayStyle,
+  isHeaderHidden,
+  progressStyle,
+  readingDirection,
+  onFitBoth,
+  onSelectDisplayStyle,
+  onSelectHeaderHidden,
+  onSelectProgressStyle,
+  onSelectReadingDirection,
+}: {
+  displayStyle: ReaderDisplayStyle;
+  isHeaderHidden: boolean;
+  progressStyle: ReaderProgressStyle;
+  readingDirection: ReaderDirection;
+  onFitBoth: () => void;
+  onSelectDisplayStyle: (style: ReaderDisplayStyle) => void;
+  onSelectHeaderHidden: (isHidden: boolean) => void;
+  onSelectProgressStyle: (style: ReaderProgressStyle) => void;
+  onSelectReadingDirection: (direction: ReaderDirection) => void;
+}) {
+  return (
+    <div className="reader-settings-groups">
+      <SettingsGroup label="Page Display Style">
+        <OptionRow
+          options={[
+            ['single', 'Single Page'],
+            ['long', 'Long Strip'],
+            ['double', 'Double Page'],
+            ['wide', 'Wide Strip'],
+          ]}
+          value={displayStyle}
+          onChange={(value) =>
+            onSelectDisplayStyle(value as ReaderDisplayStyle)
+          }
+        />
+      </SettingsGroup>
+      <SettingsGroup label="Image Fit">
+        <button
+          className="reader-settings-action"
+          type="button"
+          onClick={onFitBoth}
+        >
+          <Check aria-hidden="true" /> Fit Both
+        </button>
+      </SettingsGroup>
+      <SettingsGroup label="Reading Direction">
+        <OptionRow
+          options={[
+            ['left-to-right', 'Left To Right'],
+            ['right-to-left', 'Right To Left'],
+          ]}
+          value={readingDirection}
+          onChange={(value) =>
+            onSelectReadingDirection(value as ReaderDirection)
+          }
+        />
+      </SettingsGroup>
+      <SettingsGroup label="Header Visibility">
+        <OptionRow
+          options={[
+            ['shown', 'Header Shown'],
+            ['hidden', 'Header Hidden'],
+          ]}
+          value={isHeaderHidden ? 'hidden' : 'shown'}
+          onChange={(value) => onSelectHeaderHidden(value === 'hidden')}
+        />
+      </SettingsGroup>
+      <SettingsGroup label="Progress Style">
+        <OptionRow
+          options={[
+            ['hidden', 'Hidden'],
+            ['lightbar', 'Lightbar'],
+            ['normal', 'Normal'],
+          ]}
+          value={progressStyle}
+          onChange={(value) =>
+            onSelectProgressStyle(value as ReaderProgressStyle)
+          }
+        />
+      </SettingsGroup>
+    </div>
+  );
+}
+
+function ThemeSettings({
+  theme,
+  onSelectTheme,
+}: {
+  theme: ReaderTheme;
+  onSelectTheme: (theme: ReaderTheme) => void;
+}) {
+  return (
+    <div className="reader-theme-settings">
+      <p>Choose a saved color preference. Palette application comes next.</p>
+      <ThemeOption
+        description="Current reader colors"
+        label="Default"
+        swatches={['#0b0b0b', '#121318', '#303030', '#e27459']}
+        selected={theme === 'default'}
+        onSelect={() => onSelectTheme('default')}
+      />
+      <ThemeOption
+        description="GitHub Dark-inspired palette"
+        label="GitHub Dark"
+        swatches={['#0d1117', '#161b22', '#21262d', '#f78166']}
+        selected={theme === 'github-dark'}
+        onSelect={() => onSelectTheme('github-dark')}
+      />
+    </div>
+  );
+}
+
+function SettingsGroup({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="reader-settings-group">
+      <h3>{label}</h3>
+      {children}
+    </section>
+  );
+}
+
+function OptionRow({
+  options,
+  value,
+  onChange,
+}: {
+  options: Array<[string, string]>;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="reader-settings-option-row" role="group">
+      {options.map(([optionValue, label]) => (
+        <button
+          key={optionValue}
+          className={optionValue === value ? 'is-active' : undefined}
+          type="button"
+          onClick={() => onChange(optionValue)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ThemeOption({
+  description,
+  label,
+  swatches,
+  selected,
+  onSelect,
+}: {
+  description: string;
+  label: string;
+  swatches: string[];
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      className={
+        selected ? 'reader-theme-option is-selected' : 'reader-theme-option'
+      }
+      type="button"
+      aria-label={label}
+      aria-pressed={selected}
+      onClick={onSelect}
+    >
+      <span className="reader-theme-option-copy">
+        <strong>{label}</strong>
+        <small>{description}</small>
+      </span>
+      <span className="reader-theme-swatches" aria-hidden="true">
+        {swatches.map((color) => (
+          <span key={color} style={{ backgroundColor: color }} />
+        ))}
+      </span>
+    </button>
   );
 }
 

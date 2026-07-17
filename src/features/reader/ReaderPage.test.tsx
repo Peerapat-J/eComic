@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { ContentRepository } from '../../lib/content/contentRepository';
@@ -89,10 +89,20 @@ describe('ReaderPage', () => {
     expect(screen.getByRole('complementary')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Reader Settings' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Horizontal Slide' }));
-    expect(
-      screen.getByRole('button', { name: 'Horizontal Slide' }),
-    ).toHaveClass('is-active');
+    const settingsDialog = screen.getByRole('dialog', {
+      name: 'Reader Settings',
+    });
+    expect(settingsDialog).toBeInTheDocument();
+    fireEvent.click(
+      within(settingsDialog).getByRole('button', { name: 'Theme' }),
+    );
+    fireEvent.click(
+      within(settingsDialog).getByRole('button', { name: 'GitHub Dark' }),
+    );
+    expect(screen.getByRole('main')).toHaveAttribute(
+      'data-reader-theme',
+      'github-dark',
+    );
     expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
   });
 });
