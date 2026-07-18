@@ -84,7 +84,7 @@ export function getOrCreateAnonymousVisitorId(): string {
 export function detectReaderEnvironment(): ReaderEnvironment {
   const userAgent = navigator.userAgent;
   const width = window.innerWidth;
-  const source = new URLSearchParams(window.location.search).get('source');
+  const source = getReaderEntrySource();
 
   return {
     deviceType: /iPad|Tablet/i.test(userAgent)
@@ -118,6 +118,14 @@ export function detectReaderEnvironment(): ReaderEnvironment {
         ? source
         : 'direct',
   };
+}
+
+function getReaderEntrySource(): string | null {
+  const { hash, search } = window.location;
+  const queryStart = hash.indexOf('?');
+  const query = queryStart === -1 ? search : hash.slice(queryStart + 1);
+
+  return new URLSearchParams(query).get('source');
 }
 
 export function createReaderAnalyticsRepository(): ReaderAnalyticsRepository {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   calculateActiveSeconds,
   calculateRatingSummary,
+  detectReaderEnvironment,
   isReadingComplete,
 } from './readerAnalytics';
 
@@ -31,5 +32,21 @@ describe('reader analytics', () => {
       averageRating: 4.5,
       ratingCount: 2,
     });
+  });
+
+  it('reads attribution from the HashRouter route query', () => {
+    const originalUrl = window.location.href;
+
+    try {
+      window.history.replaceState(
+        null,
+        '',
+        '/#/series/energy-school-mission/episodes/episode-1?source=qr',
+      );
+
+      expect(detectReaderEnvironment().entrySource).toBe('qr');
+    } finally {
+      window.history.replaceState(null, '', originalUrl);
+    }
   });
 });
