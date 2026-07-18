@@ -63,7 +63,9 @@ describe('CatalogPage', () => {
     expect(
       screen.getByRole('heading', { name: 'ปิดประตูให้สนิท' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('2 ตอน')).toBeInTheDocument();
+    expect(screen.getAllByText('2 ตอน')).toHaveLength(3);
+    expect(screen.getByText('ตอนที่ 2')).toBeInTheDocument();
+    expect(screen.queryByText('3–5 หน้า')).not.toBeInTheDocument();
     expect(
       screen.getByRole('img', { name: 'ปก ห้องเรียนประหยัดพลังงาน' }),
     ).toBeInTheDocument();

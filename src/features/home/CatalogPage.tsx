@@ -25,6 +25,10 @@ export function CatalogPage({ repository }: CatalogPageProps) {
   const resolvedRepository =
     repository ?? (defaultRepository.current ??= getHomeContentRepository());
   const [state, setState] = useState<CatalogState>({ status: 'loading' });
+  const publishedEpisodeCount =
+    state.status === 'ready'
+      ? state.catalog.reduce((total, item) => total + item.episodes.length, 0)
+      : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -76,7 +80,11 @@ export function CatalogPage({ repository }: CatalogPageProps) {
           <span>e</span>Comic
         </a>
         <p>การ์ตูนความรู้พลังงานและสิ่งแวดล้อม</p>
-        <span className="header-status">EP. 01</span>
+        <span className="header-status">
+          {publishedEpisodeCount === null
+            ? 'PUBLIC LIBRARY'
+            : `${publishedEpisodeCount} ตอน`}
+        </span>
       </header>
 
       {state.status === 'loading' && <LoadingState />}
@@ -84,8 +92,13 @@ export function CatalogPage({ repository }: CatalogPageProps) {
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <div className="series-catalog">
-          {state.catalog.map(({ series, episodes }) => (
-            <SeriesLaunch key={series.id} series={series} episodes={episodes} />
+          {state.catalog.map(({ series, episodes }, index) => (
+            <SeriesLaunch
+              key={series.id}
+              series={series}
+              episodes={episodes}
+              seriesNumber={index + 1}
+            />
           ))}
         </div>
       )}
@@ -96,9 +109,11 @@ export function CatalogPage({ repository }: CatalogPageProps) {
 function SeriesLaunch({
   series,
   episodes,
+  seriesNumber,
 }: {
   series: ComicSeries;
   episodes: ComicEpisode[];
+  seriesNumber: number;
 }) {
   return (
     <div className="series-launch">
@@ -115,7 +130,10 @@ function SeriesLaunch({
         </div>
 
         <div className="series-copy">
-          <p className="series-kicker">ENERGY SCHOOL MISSION / SERIES 01</p>
+          <p className="series-kicker">
+            {series.slug.replaceAll('-', ' ').toUpperCase()} / SERIES{' '}
+            {String(seriesNumber).padStart(2, '0')}
+          </p>
           <h1 id={`series-title-${series.id}`}>{series.title}</h1>
           <p className="series-deck">{series.description}</p>
           <dl className="series-meta">
@@ -125,11 +143,11 @@ function SeriesLaunch({
             </div>
             <div>
               <dt>สถานะ</dt>
-              <dd>กำลังเผยแพร่</dd>
+              <dd>เผยแพร่แล้ว</dd>
             </div>
             <div>
-              <dt>โครงการ</dt>
-              <dd>อนุรักษ์พลังงานและสิ่งแวดล้อม</dd>
+              <dt>ตอนที่อ่านได้</dt>
+              <dd>{episodes.length} ตอน</dd>
             </div>
           </dl>
         </div>
@@ -184,12 +202,12 @@ function EpisodeCard({
         {String(episode.episode_number).padStart(2, '0')}
       </span>
       <div>
-        <p className="episode-label">ตอนแรก</p>
+        <p className="episode-label">ตอนที่ {episode.episode_number}</p>
         <h3>{episode.title}</h3>
         <p>{episode.description}</p>
       </div>
       <div className="episode-action">
-        <span>3–5 หน้า</span>
+        <span>เปิดอ่าน</span>
         <span className="published-mark">เผยแพร่แล้ว</span>
       </div>
     </Link>
