@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { ContentRepository } from '../../lib/content/contentRepository';
@@ -108,6 +114,13 @@ describe('ReaderPage', () => {
     expect(
       screen.getByRole('link', { name: 'ห้องเรียนประหยัดพลังงาน' }),
     ).toHaveAttribute('href', '/');
+    fireEvent.click(screen.getByRole('button', { name: 'Rate 4 stars' }));
+    expect(
+      screen.getByRole('button', { name: 'Rate 4 stars' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => {
+      expect(screen.getByText('4.0 / 5 · 1 rating')).toBeInTheDocument();
+    });
     fireEvent.click(screen.getByRole('button', { name: 'หน้าถัดไป' }));
     expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('2');
     expect(screen.getByRole('progressbar')).toHaveAttribute(

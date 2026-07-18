@@ -1,0 +1,95 @@
+begin;
+select plan(5);
+
+insert into public.series (id, slug, title, status, published_at)
+values (
+  '00000000-0000-0000-0000-000000000101',
+  'analytics-series',
+  'เรื่องสถิติการอ่าน',
+  'published',
+  now()
+);
+
+insert into public.episodes (
+  id,
+  series_id,
+  slug,
+  title,
+  episode_number,
+  status,
+  published_at
+)
+values (
+  '00000000-0000-0000-0000-000000000111',
+  '00000000-0000-0000-0000-000000000101',
+  'analytics-episode',
+  'ตอนสำหรับสถิติ',
+  1,
+  'published',
+  now()
+);
+
+set local role anon;
+
+select lives_ok(
+  $$
+    insert into public.reader_sessions (
+      id, visitor_id, episode_id, reading_mode,
+      device_type, operating_system, browser, screen_bucket
+    ) values (
+      '00000000-0000-0000-0000-000000000201',
+      '00000000-0000-0000-0000-000000000202',
+      '00000000-0000-0000-0000-000000000111',
+      'page', 'desktop', 'macOS', 'Safari', 'large'
+    )
+  $$,
+  'anonymous reader can start a session without personal data'
+);
+
+select lives_ok(
+  $$
+    insert into public.reading_events (
+      id, session_id, event_type, active_seconds, max_page_number, completed
+    ) values (
+      '00000000-0000-0000-0000-000000000203',
+      '00000000-0000-0000-0000-000000000201',
+      'progress', 34, 5, true
+    )
+  $$,
+  'anonymous reader can record an event for its session'
+);
+
+select lives_ok(
+  $$
+    select public.submit_episode_rating(
+      '00000000-0000-0000-0000-000000000111',
+      '00000000-0000-0000-0000-000000000202',
+      3
+    )
+  $$,
+  'anonymous reader can submit a rating'
+);
+
+select lives_ok(
+  $$
+    select public.submit_episode_rating(
+      '00000000-0000-0000-0000-000000000111',
+      '00000000-0000-0000-0000-000000000202',
+      5
+    )
+  $$,
+  'anonymous reader can replace a rating from the same browser'
+);
+
+select results_eq(
+  $$
+    select average_rating::text, rating_count::text
+    from public.episode_rating_summaries
+    where episode_id = '00000000-0000-0000-0000-000000000111'
+  $$,
+  $$values ('5.0'::text, '1'::text)$$,
+  'rating summary only counts the browser once after an update'
+);
+
+select * from finish();
+rollback;
