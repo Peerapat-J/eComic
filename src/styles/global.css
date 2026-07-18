@@ -290,6 +290,7 @@ select {
   --reader-selected: #464a52;
   --reader-selected-text: #ece9e3;
   --reader-overlay: #05070b;
+
   min-height: 100vh;
   background: var(--reader-bg);
 }
