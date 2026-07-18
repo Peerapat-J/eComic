@@ -24,6 +24,7 @@ type Editor = {
   displayOrder: number;
   status: 'draft' | 'published';
   coverFile?: File;
+  coverPreviewUrl?: string;
   coverPath: string | null;
   pages: EditorPage[];
 };
@@ -251,6 +252,24 @@ export function ContentManagerPage({
       ...current,
       pages: current.pages.filter((_, pageIndex) => pageIndex !== index),
     }));
+
+  const replacePage = (index: number, file: File | undefined) => {
+    if (!file) return;
+    const error = validateComicImage(file);
+    if (error) {
+      setErrors([error]);
+      return;
+    }
+    setErrors([]);
+    setEditor((current) => ({
+      ...current,
+      pages: current.pages.map((page, pageIndex) =>
+        pageIndex === index
+          ? { ...page, file, imagePath: URL.createObjectURL(file) }
+          : page,
+      ),
+    }));
+  };
 
   const deleteEpisode = async () => {
     const selected = episodes.find((episode) => episode.id === editor.id);
@@ -532,7 +551,15 @@ export function ContentManagerPage({
                 const file = event.target.files?.[0];
                 const error = file ? validateComicImage(file) : null;
                 setErrors(error ? [error] : []);
-                if (!error) update('coverFile', file);
+                if (!error) {
+                  setEditor((current) => ({
+                    ...current,
+                    coverFile: file,
+                    coverPreviewUrl: file
+                      ? URL.createObjectURL(file)
+                      : undefined,
+                  }));
+                }
               }}
             />
             {editor.coverFile?.name ?? editor.coverPath ?? 'ยังไม่มีภาพปก'}
@@ -590,6 +617,18 @@ export function ContentManagerPage({
                     )
                   }
                 />
+                <label className="page-editor__replace">
+                  แทนที่
+                  <input
+                    accept=".jpg,.jpeg,.png,.webp,.gif,.avif"
+                    aria-label={`แทนที่ภาพหน้า ${index + 1}`}
+                    hidden
+                    type="file"
+                    onChange={(event) =>
+                      replacePage(index, event.target.files?.[0])
+                    }
+                  />
+                </label>
                 <button onClick={() => removePage(index)} type="button">
                   ลบ
                 </button>
@@ -604,6 +643,28 @@ export function ContentManagerPage({
                 {editor.pages.length} หน้า ·{' '}
                 {editor.status === 'published' ? 'พร้อมเผยแพร่' : 'draft'}
               </p>
+              <div className="episode-preview__pages">
+                {editor.coverPath || editor.coverFile ? (
+                  <figure>
+                    <img
+                      alt="ตัวอย่างภาพปก"
+                      src={contentRepository.resolveImageUrl(
+                        editor.coverPreviewUrl ?? editor.coverPath ?? '',
+                      )}
+                    />
+                    <figcaption>ภาพปก</figcaption>
+                  </figure>
+                ) : null}
+                {editor.pages.map((page, index) => (
+                  <figure key={page.id}>
+                    <img
+                      alt={`ตัวอย่างหน้าที่ ${index + 1}`}
+                      src={contentRepository.resolveImageUrl(page.imagePath)}
+                    />
+                    <figcaption>หน้าที่ {index + 1}</figcaption>
+                  </figure>
+                ))}
+              </div>
             </section>
           )}
           <button

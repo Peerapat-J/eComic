@@ -37,6 +37,7 @@ export type SeriesCreateInput = Pick<
 >;
 
 export interface AdminContentRepository {
+  resolveImageUrl(path: string): string;
   listSeries(): Promise<SeriesRow[]>;
   createSeries(input: SeriesCreateInput): Promise<SeriesRow>;
   setSeriesStatus(seriesId: string, status: ContentStatus): Promise<SeriesRow>;
@@ -93,6 +94,12 @@ export function createAdminContentRepository(
 
 class SupabaseAdminContentRepository implements AdminContentRepository {
   constructor(private readonly client: SupabaseClient<Database>) {}
+
+  resolveImageUrl(path: string) {
+    if (/^(?:blob:|data:|https?:\/\/)/.test(path)) return path;
+    return this.client.storage.from(bucketName()).getPublicUrl(path).data
+      .publicUrl;
+  }
 
   async listSeries() {
     const { data, error } = await this.client

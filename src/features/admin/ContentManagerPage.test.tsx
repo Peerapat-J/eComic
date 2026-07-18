@@ -5,6 +5,9 @@ import type { AdminContentRepository } from './AdminContentRepository';
 import { ContentManagerPage } from './ContentManagerPage';
 
 const repository: AdminContentRepository = {
+  resolveImageUrl(path) {
+    return path;
+  },
   async listSeries() {
     return [
       {
@@ -120,6 +123,19 @@ describe('ContentManagerPage', () => {
       target: { files: [file] },
     });
     expect(await screen.findByText('new-page.png')).toBeInTheDocument();
+
+    const replacement = new File(['replacement'], 'replacement.webp', {
+      type: 'image/webp',
+    });
+    fireEvent.change(screen.getByLabelText('แทนที่ภาพหน้า 1'), {
+      target: { files: [replacement] },
+    });
+    expect(await screen.findByText('replacement.webp')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'ดูตัวอย่าง' }));
+    expect(
+      screen.getByRole('img', { name: 'ตัวอย่างหน้าที่ 1' }),
+    ).toHaveAttribute('src', 'blob:new-page');
   });
 
   it('lets an admin create the first series without SQL', async () => {
