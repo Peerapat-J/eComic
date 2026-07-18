@@ -1,5 +1,5 @@
 begin;
-select plan(12);
+select plan(15);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -41,6 +41,19 @@ select throws_ok(
   '42501', null, 'regular authenticated user cannot write content'
 );
 
+select is(
+  public.has_admin_permission('view_reports'),
+  false,
+  'a profile without an admin role has no report permission'
+);
+
+select throws_ok(
+  $$select * from public.get_basic_dashboard(null)$$,
+  '42501',
+  'not authorized',
+  'a profile without an admin role cannot call the dashboard RPC'
+);
+
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000602', true);
 
 select lives_ok(
@@ -75,6 +88,11 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000604
 select ok(
   public.has_admin_permission('view_reports'),
   'report viewer can view reports'
+);
+
+select lives_ok(
+  $$select * from public.get_basic_dashboard(null)$$,
+  'report viewer can call the dashboard RPC'
 );
 
 select is_empty(
