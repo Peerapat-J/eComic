@@ -79,7 +79,6 @@ type ReaderTheme =
   | 'tomorrow-night-blue'
   | 'monokai'
   | 'quiet-light';
-type ReaderDisplayStyle = 'single' | 'long' | 'double' | 'wide';
 type ReaderDirection = 'left-to-right' | 'right-to-left';
 type ReaderProgressStyle = 'hidden' | 'lightbar' | 'normal';
 type ReaderFit = 'both' | 'no-limit' | 'width' | 'height';
@@ -566,7 +565,6 @@ function Reader({
   const [isSettingsDialogOpen, setIsSettingsDialogOpen] = useState(false);
   const [settingsTab, setSettingsTab] =
     useState<ReaderSettingsTab>('page-layout');
-  const [displayStyle, setDisplayStyle] = useState<ReaderDisplayStyle>('long');
   const [fit, setFit] = useState<ReaderFit>('both');
   const [readingDirection, setReadingDirection] =
     useState<ReaderDirection>('left-to-right');
@@ -678,23 +676,10 @@ function Reader({
     ? 'reader-layout'
     : 'reader-layout reader-layout--panel-closed';
   const PinToggleIcon = isPinActive ? Pin : PinOff;
-  const selectDisplayStyle = (style: ReaderDisplayStyle) => {
-    setDisplayStyle(style);
-    if (style === 'single') {
-      setMode('page');
-    }
-    if (style === 'long' || style === 'wide') {
-      setMode('scroll');
-    }
-  };
   const cycleDisplayStyle = () => {
-    const nextStyle =
-      displayStyle === 'long'
-        ? 'wide'
-        : displayStyle === 'wide'
-          ? 'single'
-          : 'long';
-    selectDisplayStyle(nextStyle);
+    setMode((current) =>
+      current === 'page' ? 'scroll' : current === 'scroll' ? 'slide' : 'page',
+    );
   };
   const cycleFit = () => {
     setFit((current) => {
@@ -716,10 +701,10 @@ function Reader({
     setProgressStyle((current) => (current === 'normal' ? 'hidden' : 'normal'));
   };
   const displayControl =
-    displayStyle === 'wide'
-      ? { label: 'Wide Strip', Icon: SquareSplitHorizontal }
-      : displayStyle === 'single'
-        ? { label: 'Single Page', Icon: FileHeart }
+    mode === 'page'
+      ? { label: 'Single Page', Icon: FileHeart }
+      : mode === 'slide'
+        ? { label: 'Horizontal Slide', Icon: SquareSplitHorizontal }
         : { label: 'Long Strip', Icon: SquareSplitVertical };
   const fitControl =
     fit === 'no-limit'
@@ -1012,13 +997,13 @@ function Reader({
       {isSettingsDialogOpen && (
         <ReaderSettingsDialog
           activeTab={settingsTab}
-          displayStyle={displayStyle}
+          mode={mode}
           isHeaderHidden={isHeaderHidden}
           progressStyle={progressStyle}
           readingDirection={readingDirection}
           theme={theme}
           onClose={() => setIsSettingsDialogOpen(false)}
-          onSelectDisplayStyle={selectDisplayStyle}
+          onSelectMode={setMode}
           onSelectHeaderHidden={setIsHeaderHidden}
           onSelectProgressStyle={setProgressStyle}
           onSelectReadingDirection={setReadingDirection}
@@ -1059,14 +1044,14 @@ function ComicPageImage({
 
 function ReaderSettingsDialog({
   activeTab,
-  displayStyle,
+  mode,
   isHeaderHidden,
   progressStyle,
   readingDirection,
   theme,
   onClose,
   onFitBoth,
-  onSelectDisplayStyle,
+  onSelectMode,
   onSelectHeaderHidden,
   onSelectProgressStyle,
   onSelectReadingDirection,
@@ -1074,14 +1059,14 @@ function ReaderSettingsDialog({
   onSelectTheme,
 }: {
   activeTab: ReaderSettingsTab;
-  displayStyle: ReaderDisplayStyle;
+  mode: ReaderMode;
   isHeaderHidden: boolean;
   progressStyle: ReaderProgressStyle;
   readingDirection: ReaderDirection;
   theme: ReaderTheme;
   onClose: () => void;
   onFitBoth: () => void;
-  onSelectDisplayStyle: (style: ReaderDisplayStyle) => void;
+  onSelectMode: (mode: ReaderMode) => void;
   onSelectHeaderHidden: (isHidden: boolean) => void;
   onSelectProgressStyle: (style: ReaderProgressStyle) => void;
   onSelectReadingDirection: (direction: ReaderDirection) => void;
@@ -1131,12 +1116,12 @@ function ReaderSettingsDialog({
           <div className="reader-settings-content">
             {activeTab === 'page-layout' ? (
               <PageLayoutSettings
-                displayStyle={displayStyle}
+                mode={mode}
                 isHeaderHidden={isHeaderHidden}
                 progressStyle={progressStyle}
                 readingDirection={readingDirection}
                 onFitBoth={onFitBoth}
-                onSelectDisplayStyle={onSelectDisplayStyle}
+                onSelectMode={onSelectMode}
                 onSelectHeaderHidden={onSelectHeaderHidden}
                 onSelectProgressStyle={onSelectProgressStyle}
                 onSelectReadingDirection={onSelectReadingDirection}
@@ -1152,22 +1137,22 @@ function ReaderSettingsDialog({
 }
 
 function PageLayoutSettings({
-  displayStyle,
+  mode,
   isHeaderHidden,
   progressStyle,
   readingDirection,
   onFitBoth,
-  onSelectDisplayStyle,
+  onSelectMode,
   onSelectHeaderHidden,
   onSelectProgressStyle,
   onSelectReadingDirection,
 }: {
-  displayStyle: ReaderDisplayStyle;
+  mode: ReaderMode;
   isHeaderHidden: boolean;
   progressStyle: ReaderProgressStyle;
   readingDirection: ReaderDirection;
   onFitBoth: () => void;
-  onSelectDisplayStyle: (style: ReaderDisplayStyle) => void;
+  onSelectMode: (mode: ReaderMode) => void;
   onSelectHeaderHidden: (isHidden: boolean) => void;
   onSelectProgressStyle: (style: ReaderProgressStyle) => void;
   onSelectReadingDirection: (direction: ReaderDirection) => void;
@@ -1177,15 +1162,12 @@ function PageLayoutSettings({
       <SettingsGroup label="Page Display Style">
         <OptionRow
           options={[
-            ['single', 'Single Page'],
-            ['long', 'Long Strip'],
-            ['double', 'Double Page'],
-            ['wide', 'Wide Strip'],
+            ['page', 'Single Page'],
+            ['scroll', 'Long Strip'],
+            ['slide', 'Horizontal Slide'],
           ]}
-          value={displayStyle}
-          onChange={(value) =>
-            onSelectDisplayStyle(value as ReaderDisplayStyle)
-          }
+          value={mode}
+          onChange={(value) => onSelectMode(value as ReaderMode)}
         />
       </SettingsGroup>
       <SettingsGroup label="Image Fit">
