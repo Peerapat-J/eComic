@@ -134,6 +134,17 @@ export type Database = {
         };
         Returns: undefined;
       };
+      record_reading_event: {
+        Args: {
+          p_session_id: string;
+          p_visitor_id: string;
+          p_event_type: 'started' | 'progress';
+          p_active_seconds: number;
+          p_max_page_number: number;
+          p_completed: boolean;
+        };
+        Returns: undefined;
+      };
       submit_episode_rating: {
         Args: {
           p_episode_id: string;

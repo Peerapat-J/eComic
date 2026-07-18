@@ -445,15 +445,15 @@ class SupabaseReaderAnalyticsRepository implements ReaderAnalyticsRepository {
 
   private async insertEvent(
     session: ReaderSessionSnapshot,
-    eventType: 'started' | 'progress' | 'ended',
+    eventType: 'started' | 'progress',
   ) {
-    const { error } = await this.client.from('reading_events').insert({
-      id: createIdentifier(),
-      session_id: session.id,
-      event_type: eventType,
-      active_seconds: session.activeSeconds,
-      max_page_number: session.maxPageNumber,
-      completed: session.completed,
+    const { error } = await this.client.rpc('record_reading_event', {
+      p_session_id: session.id,
+      p_visitor_id: session.visitorId,
+      p_event_type: eventType,
+      p_active_seconds: session.activeSeconds,
+      p_max_page_number: session.maxPageNumber,
+      p_completed: session.completed,
     });
     if (error) throw error;
   }

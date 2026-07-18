@@ -1,5 +1,5 @@
 begin;
-select plan(12);
+select plan(14);
 
 insert into public.series (id, slug, title, status, published_at)
 values (
@@ -80,15 +80,47 @@ select lives_ok(
 
 select lives_ok(
   $$
+    select public.record_reading_event(
+      '00000000-0000-0000-0000-000000000201',
+      '00000000-0000-0000-0000-000000000202',
+      'progress',
+      34,
+      5,
+      true
+    )
+  $$,
+  'anonymous reader can record an event for its session'
+);
+
+select throws_ok(
+  $$
+    select public.record_reading_event(
+      '00000000-0000-0000-0000-000000000201',
+      '00000000-0000-0000-0000-000000000299',
+      'progress',
+      35,
+      5,
+      true
+    )
+  $$,
+  '42501',
+  'not authorized',
+  'a different visitor cannot add events to the session'
+);
+
+select throws_ok(
+  $$
     insert into public.reading_events (
       id, session_id, event_type, active_seconds, max_page_number, completed
     ) values (
       '00000000-0000-0000-0000-000000000203',
       '00000000-0000-0000-0000-000000000201',
-      'progress', 34, 5, true
+      'progress', 36, 5, true
     )
   $$,
-  'anonymous reader can record an event for its session'
+  '42501',
+  null,
+  'anonymous readers cannot bypass ownership with a direct event insert'
 );
 
 select lives_ok(
