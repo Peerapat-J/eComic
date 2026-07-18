@@ -9,7 +9,10 @@ type CatalogState =
   | { status: 'loading' }
   | { status: 'empty' }
   | { status: 'error'; message: string }
-  | { status: 'ready'; series: ComicSeries; episodes: ComicEpisode[] };
+  | {
+      status: 'ready';
+      catalog: Array<{ series: ComicSeries; episodes: ComicEpisode[] }>;
+    };
 
 type CatalogPageProps = {
   repository?: ContentRepository;
@@ -36,12 +39,16 @@ export function CatalogPage({ repository }: CatalogPageProps) {
           return;
         }
 
-        const featuredSeries = seriesList[0];
-        const episodes = await resolvedRepository.listPublishedEpisodes(
-          featuredSeries.slug,
+        const catalog = await Promise.all(
+          seriesList.map(async (series) => ({
+            series,
+            episodes: await resolvedRepository.listPublishedEpisodes(
+              series.slug,
+            ),
+          })),
         );
         if (!cancelled) {
-          setState({ status: 'ready', series: featuredSeries, episodes });
+          setState({ status: 'ready', catalog });
         }
       } catch (error) {
         if (!cancelled) {
@@ -76,7 +83,11 @@ export function CatalogPage({ repository }: CatalogPageProps) {
       {state.status === 'empty' && <EmptyState />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
-        <SeriesLaunch series={state.series} episodes={state.episodes} />
+        <div className="series-catalog">
+          {state.catalog.map(({ series, episodes }) => (
+            <SeriesLaunch key={series.id} series={series} episodes={episodes} />
+          ))}
+        </div>
       )}
     </main>
   );
@@ -91,7 +102,10 @@ function SeriesLaunch({
 }) {
   return (
     <div className="series-launch">
-      <section className="series-intro" aria-labelledby="series-title">
+      <section
+        className="series-intro"
+        aria-labelledby={`series-title-${series.id}`}
+      >
         <div className="cover-frame">
           {series.cover_image_path ? (
             <img src={series.cover_image_path} alt={`ปก ${series.title}`} />
@@ -102,7 +116,7 @@ function SeriesLaunch({
 
         <div className="series-copy">
           <p className="series-kicker">ENERGY SCHOOL MISSION / SERIES 01</p>
-          <h1 id="series-title">{series.title}</h1>
+          <h1 id={`series-title-${series.id}`}>{series.title}</h1>
           <p className="series-deck">{series.description}</p>
           <dl className="series-meta">
             <div>
@@ -121,11 +135,14 @@ function SeriesLaunch({
         </div>
       </section>
 
-      <section className="episode-section" aria-labelledby="episodes-title">
+      <section
+        className="episode-section"
+        aria-labelledby={`episodes-title-${series.id}`}
+      >
         <div className="section-heading">
           <div>
             <p>เริ่มต้นที่นี่</p>
-            <h2 id="episodes-title">ตอนที่เผยแพร่</h2>
+            <h2 id={`episodes-title-${series.id}`}>ตอนที่เผยแพร่</h2>
           </div>
           <span>{episodes.length} ตอน</span>
         </div>

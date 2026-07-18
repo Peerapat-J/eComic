@@ -87,4 +87,52 @@ describe('CatalogPage', () => {
       await screen.findByText('ยังไม่มีตอนที่เผยแพร่'),
     ).toBeInTheDocument();
   });
+
+  it('shows every published series instead of only the first one', async () => {
+    render(
+      <MemoryRouter>
+        <CatalogPage
+          repository={{
+            ...repository,
+            async listPublishedSeries() {
+              return [
+                ...(await repository.listPublishedSeries()),
+                {
+                  id: 'series-2',
+                  slug: 'water-mission',
+                  title: 'ภารกิจประหยัดน้ำ',
+                  description: 'การ์ตูนเรื่องน้ำ',
+                  cover_image_path: null,
+                  display_order: 2,
+                },
+              ];
+            },
+            async listPublishedEpisodes(seriesSlug) {
+              return seriesSlug === 'water-mission'
+                ? [
+                    {
+                      id: 'episode-water',
+                      series_id: 'series-2',
+                      slug: 'save-water',
+                      title: 'ใช้น้ำอย่างพอดี',
+                      description: 'ตอนประหยัดน้ำ',
+                      cover_image_path: null,
+                      episode_number: 1,
+                      display_order: 1,
+                    },
+                  ]
+                : repository.listPublishedEpisodes(seriesSlug);
+            },
+          }}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'ภารกิจประหยัดน้ำ' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'ใช้น้ำอย่างพอดี' }),
+    ).toBeInTheDocument();
+  });
 });

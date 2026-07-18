@@ -539,6 +539,11 @@ select {
   margin: 0 auto;
 }
 
+.series-catalog {
+  display: grid;
+  gap: 4rem;
+}
+
 .series-intro {
   display: grid;
   grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
