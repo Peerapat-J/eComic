@@ -34,7 +34,7 @@ import {
   SquareSplitVertical,
   X,
 } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { ContentRepository } from '../../lib/content/contentRepository';
 import type {
   ComicEpisode,
@@ -52,6 +52,7 @@ type ReaderState =
       status: 'ready';
       series: ComicSeries;
       episode: ComicEpisode;
+      episodes: ComicEpisode[];
       pages: ComicEpisodePage[];
     };
 
@@ -509,7 +510,7 @@ export function ReaderPage({ repository }: ReaderPageProps) {
           episode.id,
         );
         if (!cancelled) {
-          setState({ status: 'ready', series, episode, pages });
+          setState({ status: 'ready', series, episode, episodes, pages });
         }
       } catch (error) {
         if (!cancelled) {
@@ -543,19 +544,27 @@ export function ReaderPage({ repository }: ReaderPageProps) {
   }
 
   return (
-    <Reader series={state.series} episode={state.episode} pages={state.pages} />
+    <Reader
+      series={state.series}
+      episode={state.episode}
+      episodes={state.episodes}
+      pages={state.pages}
+    />
   );
 }
 
 function Reader({
   series,
   episode,
+  episodes,
   pages,
 }: {
   series: ComicSeries;
   episode: ComicEpisode;
+  episodes: ComicEpisode[];
   pages: ComicEpisodePage[];
 }) {
+  const navigate = useNavigate();
   const slideRef = useRef<HTMLDivElement>(null);
   const scrollPageRefs = useRef<Array<HTMLDivElement | null>>([]);
   const touchStartX = useRef<number | null>(null);
@@ -583,6 +592,9 @@ function Reader({
   });
   const pageCount = pages.length;
   const currentPage = pages[pageIndex];
+  const episodeIndex = episodes.findIndex((item) => item.id === episode.id);
+  const previousEpisode = episodes[episodeIndex - 1];
+  const nextEpisode = episodes[episodeIndex + 1];
   const pageOffsetForDirection = useCallback(
     (offset: number) =>
       readingDirection === 'right-to-left' ? -offset : offset,
@@ -598,6 +610,11 @@ function Reader({
   useEffect(() => {
     setPageIndex((current) => clampPageIndex(current, pageCount));
   }, [pageCount]);
+
+  useEffect(() => {
+    setPageIndex(0);
+    setOpenReaderMenu(null);
+  }, [episode.id]);
 
   useEffect(() => {
     window.localStorage.setItem(modeStorageKey, mode);
@@ -722,6 +739,11 @@ function Reader({
         block: 'start',
       });
     }
+  };
+
+  const selectEpisode = (nextEpisode: ComicEpisode) => {
+    setOpenReaderMenu(null);
+    navigate(`/series/${series.slug}/episodes/${nextEpisode.slug}`);
   };
 
   const onTouchStart = (event: TouchEvent<HTMLElement>) => {
@@ -994,7 +1016,10 @@ function Reader({
                   className="reader-page-arrow reader-page-arrow--previous"
                   type="button"
                   aria-label="ตอนก่อนหน้า"
-                  disabled
+                  onClick={() =>
+                    previousEpisode && selectEpisode(previousEpisode)
+                  }
+                  disabled={!previousEpisode}
                 >
                   <ChevronLeft aria-hidden="true" />
                 </button>
@@ -1008,21 +1033,29 @@ function Reader({
                     )
                   }
                 >
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected="true"
-                    className="reader-menu-option is-selected"
-                    onClick={() => setOpenReaderMenu(null)}
-                  >
-                    Chapter {episode.episode_number}
-                  </button>
+                  {episodes.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="option"
+                      aria-selected={item.id === episode.id}
+                      className={
+                        item.id === episode.id
+                          ? 'reader-menu-option is-selected'
+                          : 'reader-menu-option'
+                      }
+                      onClick={() => selectEpisode(item)}
+                    >
+                      Chapter {item.episode_number}
+                    </button>
+                  ))}
                 </ReaderMenu>
                 <button
                   className="reader-page-arrow reader-page-arrow--next"
                   type="button"
                   aria-label="ตอนถัดไป"
-                  disabled
+                  onClick={() => nextEpisode && selectEpisode(nextEpisode)}
+                  disabled={!nextEpisode}
                 >
                   <ChevronRight aria-hidden="true" />
                 </button>

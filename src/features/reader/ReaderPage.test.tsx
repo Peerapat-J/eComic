@@ -51,6 +51,34 @@ const repository: ContentRepository = {
   },
 };
 
+const multiEpisodeRepository: ContentRepository = {
+  ...repository,
+  async listPublishedEpisodes() {
+    return [
+      {
+        id: 'air-28',
+        series_id: 'energy-school-mission',
+        slug: 'why-is-the-air-conditioner-still-28',
+        title: 'ทำไมแอร์ยังขึ้น 28°C!?',
+        description: null,
+        cover_image_path: null,
+        episode_number: 1,
+        display_order: 1,
+      },
+      {
+        id: 'close-air-correctly',
+        series_id: 'energy-school-mission',
+        slug: 'close-air-correctly',
+        title: 'ปิดแอร์ให้ถูกลำดับ',
+        description: null,
+        cover_image_path: null,
+        episode_number: 2,
+        display_order: 2,
+      },
+    ];
+  },
+};
+
 describe('ReaderPage', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -146,5 +174,29 @@ describe('ReaderPage', () => {
     expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('2');
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
+  });
+
+  it('navigates between published chapters', async () => {
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/series/energy-school-mission/episodes/why-is-the-air-conditioner-still-28',
+        ]}
+      >
+        <Routes>
+          <Route
+            path="/series/:seriesSlug/episodes/:episodeSlug"
+            element={<ReaderPage repository={multiEpisodeRepository} />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: 'Chapter 1' });
+    expect(screen.getByRole('button', { name: 'ตอนก่อนหน้า' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'ตอนถัดไป' }));
+    await screen.findByRole('heading', { name: 'Chapter 2' });
+    expect(screen.getByRole('button', { name: 'ตอนก่อนหน้า' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'ตอนถัดไป' })).toBeDisabled();
   });
 });
