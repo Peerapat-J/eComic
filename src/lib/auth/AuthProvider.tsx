@@ -7,6 +7,7 @@ import {
   type AuthContextValue,
   type AuthStatus,
 } from './authContext';
+import { buildOAuthRedirectUrl } from './authRedirect';
 
 const authClient = getAuthenticatedSupabaseClient();
 const postAuthRedirectStorageKey = 'ecomic.postAuthRedirect';
@@ -138,7 +139,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const { error } = await authClient.auth.signInWithOAuth({
           provider: 'google',
-          options: { redirectTo: new URL('/', window.location.origin).href },
+          options: {
+            redirectTo: buildOAuthRedirectUrl(
+              window.location.origin,
+              import.meta.env.BASE_URL,
+            ),
+          },
         });
         if (error) {
           throw error;
