@@ -309,6 +309,30 @@ select {
   background: var(--reader-canvas);
 }
 
+.reader-progress {
+  position: fixed;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 0.3rem;
+  overflow: hidden;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--reader-control) 75%, transparent);
+}
+
+.reader-progress span {
+  display: block;
+  height: 100%;
+  background: var(--reader-accent);
+  transition: width 160ms ease;
+}
+
+.reader-progress--lightbar {
+  height: 0.15rem;
+  background: transparent;
+}
+
 .reader-panel {
   position: sticky;
   top: 0;

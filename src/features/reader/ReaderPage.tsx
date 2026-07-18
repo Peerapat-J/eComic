@@ -729,7 +729,13 @@ function Reader({
     );
   };
   const cycleProgressStyle = () => {
-    setProgressStyle((current) => (current === 'normal' ? 'hidden' : 'normal'));
+    setProgressStyle((current) =>
+      current === 'normal'
+        ? 'hidden'
+        : current === 'hidden'
+          ? 'lightbar'
+          : 'normal',
+    );
   };
   const displayControl =
     mode === 'page'
@@ -755,7 +761,10 @@ function Reader({
   const progressControl =
     progressStyle === 'hidden'
       ? { label: 'Progress Hidden', Icon: Minus }
-      : { label: 'Normal Progress', Icon: RectangleEllipsis };
+      : progressStyle === 'lightbar'
+        ? { label: 'Lightbar Progress', Icon: RectangleEllipsis }
+        : { label: 'Normal Progress', Icon: RectangleEllipsis };
+  const progressValue = pageCount ? ((pageIndex + 1) / pageCount) * 100 : 0;
 
   return (
     <main
@@ -805,7 +814,9 @@ function Reader({
                 <div className="reader-slide-page" key={page.id}>
                   <ComicPageImage
                     page={page}
-                    lazy={Math.abs(page.page_number - currentPage.page_number) > 1}
+                    lazy={
+                      Math.abs(page.page_number - currentPage.page_number) > 1
+                    }
                   />
                 </div>
               ))}
@@ -1038,6 +1049,18 @@ function Reader({
           </aside>
         )}
       </div>
+      {progressStyle !== 'hidden' && pageCount > 0 && (
+        <div
+          className={`reader-progress reader-progress--${progressStyle}`}
+          role="progressbar"
+          aria-label="Reading progress"
+          aria-valuemin={1}
+          aria-valuemax={pageCount}
+          aria-valuenow={pageIndex + 1}
+        >
+          <span style={{ width: `${progressValue}%` }} />
+        </div>
+      )}
       {isSettingsDialogOpen && (
         <ReaderSettingsDialog
           activeTab={settingsTab}

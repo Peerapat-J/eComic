@@ -73,11 +73,19 @@ describe('ReaderPage', () => {
     );
 
     await screen.findByRole('heading', { name: 'Chapter 1' });
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuenow',
+      '1',
+    );
     expect(
       screen.getByRole('link', { name: 'ห้องเรียนประหยัดพลังงาน' }),
     ).toHaveAttribute('href', '/');
     fireEvent.click(screen.getByRole('button', { name: 'หน้าถัดไป' }));
     expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('2');
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuenow',
+      '2',
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Page' }));
     fireEvent.keyDown(window, { key: 'ArrowRight' });
@@ -119,6 +127,10 @@ describe('ReaderPage', () => {
     fireEvent.click(
       within(settingsDialog).getByRole('button', { name: 'Page Layout' }),
     );
+    fireEvent.click(
+      within(settingsDialog).getByRole('button', { name: 'Hidden' }),
+    );
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     fireEvent.click(
       within(settingsDialog).getByRole('button', { name: 'Right To Left' }),
     );
