@@ -150,6 +150,69 @@ grant execute on function public.record_reader_session_progress(
   uuid, uuid, integer, integer, boolean, text
 ) to anon, authenticated;
 
+create function public.finalize_reader_session(
+  p_session_id uuid,
+  p_visitor_id uuid,
+  p_active_seconds integer,
+  p_max_page_number integer,
+  p_completed boolean,
+  p_reading_mode text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  updated_session_id uuid;
+begin
+  update public.reader_sessions
+  set
+    ended_at = coalesce(reader_sessions.ended_at, timezone('utc', now())),
+    last_active_at = timezone('utc', now()),
+    active_seconds = greatest(reader_sessions.active_seconds, p_active_seconds),
+    max_page_number = greatest(reader_sessions.max_page_number, p_max_page_number),
+    completed_at = case
+      when reader_sessions.completed_at is not null then reader_sessions.completed_at
+      when p_completed then timezone('utc', now())
+      else null
+    end,
+    reading_mode = p_reading_mode
+  where id = p_session_id
+    and visitor_id = p_visitor_id
+  returning id into updated_session_id;
+
+  if updated_session_id is null then
+    return;
+  end if;
+
+  insert into public.reading_events (
+    id,
+    session_id,
+    event_type,
+    active_seconds,
+    max_page_number,
+    completed
+  )
+  values (
+    gen_random_uuid(),
+    updated_session_id,
+    'ended',
+    p_active_seconds,
+    p_max_page_number,
+    p_completed
+  )
+  on conflict (session_id, event_type, active_seconds, max_page_number) do nothing;
+end;
+$$;
+
+revoke execute on function public.finalize_reader_session(
+  uuid, uuid, integer, integer, boolean, text
+) from public;
+grant execute on function public.finalize_reader_session(
+  uuid, uuid, integer, integer, boolean, text
+) to anon, authenticated;
+
 create view public.episode_rating_summaries as
 select
   episode_ratings.episode_id,

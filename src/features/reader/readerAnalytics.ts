@@ -35,6 +35,7 @@ export interface ReaderAnalyticsRepository {
   startSession(session: ReaderSessionSnapshot): Promise<void>;
   recordProgress(session: ReaderSessionSnapshot): Promise<void>;
   endSession(session: ReaderSessionSnapshot): Promise<void>;
+  endSessionOnPageExit(session: ReaderSessionSnapshot): void;
   getRatingSummary(episodeId: string): Promise<EpisodeRatingSummary>;
   upsertRating(input: {
     episodeId: string;
@@ -138,6 +139,8 @@ export function createReaderAnalyticsRepository(): ReaderAnalyticsRepository {
 
   return new SupabaseReaderAnalyticsRepository(
     createClient<Database>(url, anonKey, { auth: { persistSession: false } }),
+    url,
+    anonKey,
   );
 }
 
@@ -182,10 +185,11 @@ export function useReadingAnalytics({
     activeMillisecondsRef.current = 0;
     void repository.startSession(session).catch(() => undefined);
 
-    const flushProgress = (event: 'progress' | 'ended') => {
+    let sessionEnded = false;
+    const createProgressSnapshot = (): ReaderSessionSnapshot | null => {
       const snapshot = snapshotRef.current;
       if (!snapshot) {
-        return;
+        return null;
       }
 
       if (activeStartedAtRef.current !== null) {
@@ -199,6 +203,24 @@ export function useReadingAnalytics({
         activeSeconds: calculateActiveSeconds(activeMillisecondsRef.current),
       };
       snapshotRef.current = nextSnapshot;
+
+      return nextSnapshot;
+    };
+
+    const flushProgress = (event: 'progress' | 'ended') => {
+      if (event === 'ended' && sessionEnded) {
+        return;
+      }
+
+      const nextSnapshot = createProgressSnapshot();
+      if (!nextSnapshot) {
+        return;
+      }
+
+      if (event === 'ended') {
+        sessionEnded = true;
+      }
+
       const request =
         event === 'ended'
           ? repository.endSession(nextSnapshot)
@@ -219,9 +241,24 @@ export function useReadingAnalytics({
     document.addEventListener('visibilitychange', onVisibilityChange);
     const timer = window.setInterval(() => flushProgress('progress'), 30_000);
 
+    const onPageHide = () => {
+      if (sessionEnded) {
+        return;
+      }
+
+      const snapshot = createProgressSnapshot();
+      if (snapshot) {
+        sessionEnded = true;
+        repository.endSessionOnPageExit(snapshot);
+      }
+    };
+
+    window.addEventListener('pagehide', onPageHide);
+
     return () => {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', onPageHide);
       flushProgress('ended');
       snapshotRef.current = null;
       activeStartedAtRef.current = null;
@@ -298,7 +335,11 @@ export function useEpisodeRating({
 }
 
 class SupabaseReaderAnalyticsRepository implements ReaderAnalyticsRepository {
-  constructor(private readonly client: SupabaseClient<Database>) {}
+  constructor(
+    private readonly client: SupabaseClient<Database>,
+    private readonly url: string,
+    private readonly anonKey: string,
+  ) {}
 
   async startSession(session: ReaderSessionSnapshot) {
     const { error } = await this.client.from('reader_sessions').insert({
@@ -335,22 +376,35 @@ class SupabaseReaderAnalyticsRepository implements ReaderAnalyticsRepository {
   }
 
   async endSession(session: ReaderSessionSnapshot) {
-    const now = new Date().toISOString();
-    const { error } = await this.client
-      .from('reader_sessions')
-      .update({
-        ended_at: now,
-        last_active_at: now,
-        active_seconds: session.activeSeconds,
-        max_page_number: session.maxPageNumber,
-        completed_at: session.completed ? now : null,
-        reading_mode: session.mode,
-      })
-      .eq('id', session.id)
-      .eq('visitor_id', session.visitorId);
+    const { error } = await this.client.rpc('finalize_reader_session', {
+      p_session_id: session.id,
+      p_visitor_id: session.visitorId,
+      p_active_seconds: session.activeSeconds,
+      p_max_page_number: session.maxPageNumber,
+      p_completed: session.completed,
+      p_reading_mode: session.mode,
+    });
     if (error) throw error;
+  }
 
-    await this.insertEvent(session, 'ended');
+  endSessionOnPageExit(session: ReaderSessionSnapshot) {
+    void fetch(`${this.url}/rest/v1/rpc/finalize_reader_session`, {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        apikey: this.anonKey,
+        Authorization: `Bearer ${this.anonKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        p_session_id: session.id,
+        p_visitor_id: session.visitorId,
+        p_active_seconds: session.activeSeconds,
+        p_max_page_number: session.maxPageNumber,
+        p_completed: session.completed,
+        p_reading_mode: session.mode,
+      }),
+    }).catch(() => undefined);
   }
 
   async getRatingSummary(episodeId: string): Promise<EpisodeRatingSummary> {
@@ -404,6 +458,7 @@ class LocalReaderAnalyticsRepository implements ReaderAnalyticsRepository {
   async startSession() {}
   async recordProgress() {}
   async endSession() {}
+  endSessionOnPageExit() {}
 
   async getRatingSummary(episodeId: string): Promise<EpisodeRatingSummary> {
     const rating = readLocalRating(episodeId);

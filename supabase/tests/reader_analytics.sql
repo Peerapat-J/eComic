@@ -1,5 +1,5 @@
 begin;
-select plan(10);
+select plan(11);
 
 insert into public.series (id, slug, title, status, published_at)
 values (
@@ -119,6 +119,20 @@ select lives_ok(
   'a delayed progress update is accepted'
 );
 
+select lives_ok(
+  $$
+    select public.finalize_reader_session(
+      '00000000-0000-0000-0000-000000000201',
+      '00000000-0000-0000-0000-000000000202',
+      60,
+      6,
+      true,
+      'page'
+    )
+  $$,
+  'anonymous reader can finalize a session'
+);
+
 reset role;
 
 select results_eq(
@@ -126,12 +140,13 @@ select results_eq(
     select
       active_seconds::text,
       max_page_number::text,
-      (completed_at is not null)::text
+      (completed_at is not null)::text,
+      (ended_at is not null)::text
     from public.reader_sessions
     where id = '00000000-0000-0000-0000-000000000201'
   $$,
-  $$values ('60'::text, '6'::text, 'true'::text)$$,
-  'delayed progress cannot reduce an existing session snapshot'
+  $$values ('60'::text, '6'::text, 'true'::text, 'true'::text)$$,
+  'delayed progress cannot reduce or prevent finalizing an existing session snapshot'
 );
 
 set local role anon;

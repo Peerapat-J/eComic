@@ -98,6 +98,17 @@ export type Database = {
       };
     };
     Functions: {
+      finalize_reader_session: {
+        Args: {
+          p_session_id: string;
+          p_visitor_id: string;
+          p_active_seconds: number;
+          p_max_page_number: number;
+          p_completed: boolean;
+          p_reading_mode: string;
+        };
+        Returns: undefined;
+      };
       record_reader_session_progress: {
         Args: {
           p_session_id: string;

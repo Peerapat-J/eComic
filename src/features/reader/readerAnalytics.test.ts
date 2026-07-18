@@ -8,6 +8,7 @@ import {
   type EpisodeRatingSummary,
   type ReaderAnalyticsRepository,
   useEpisodeRating,
+  useReadingAnalytics,
 } from './readerAnalytics';
 
 describe('reader analytics', () => {
@@ -61,6 +62,7 @@ describe('reader analytics', () => {
       startSession: async () => undefined,
       recordProgress: async () => undefined,
       endSession: async () => undefined,
+      endSessionOnPageExit: () => undefined,
       getRatingSummary: vi.fn((episodeId: string) =>
         episodeId === 'chapter-1' ? first.promise : second.promise,
       ),
@@ -85,6 +87,34 @@ describe('reader analytics', () => {
       averageRating: 4.5,
       ratingCount: 2,
     });
+  });
+
+  it('uses the page-exit transport to end a reader session', () => {
+    const endSessionOnPageExit = vi.fn();
+    const repository: ReaderAnalyticsRepository = {
+      startSession: async () => undefined,
+      recordProgress: async () => undefined,
+      endSession: async () => undefined,
+      endSessionOnPageExit,
+      getRatingSummary: async () => ({ averageRating: 0, ratingCount: 0 }),
+      upsertRating: async () => undefined,
+    };
+    const { unmount } = renderHook(() =>
+      useReadingAnalytics({
+        repository,
+        episodeId: 'chapter-1',
+        pageCount: 5,
+        pageNumber: 1,
+        mode: 'page',
+      }),
+    );
+
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
+
+    expect(endSessionOnPageExit).toHaveBeenCalledOnce();
+    unmount();
   });
 });
 
