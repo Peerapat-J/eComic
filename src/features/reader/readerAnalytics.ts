@@ -261,11 +261,20 @@ export function useEpisodeRating({
   );
 
   useEffect(() => {
+    let isCurrent = true;
     setRating(readLocalRating(episodeId));
     void repository
       .getRatingSummary(episodeId)
-      .then(setSummary)
+      .then((nextSummary) => {
+        if (isCurrent) {
+          setSummary(nextSummary);
+        }
+      })
       .catch(() => undefined);
+
+    return () => {
+      isCurrent = false;
+    };
   }, [episodeId, repository]);
 
   const submitRating = async (nextRating: number) => {
