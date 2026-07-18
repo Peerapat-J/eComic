@@ -85,6 +85,11 @@ begin
 end;
 $$;
 
+insert into public.profiles (id, display_name)
+select id, raw_user_meta_data ->> 'full_name'
+from auth.users
+on conflict (id) do nothing;
+
 create trigger on_auth_user_created
 after insert on auth.users
 for each row execute procedure public.handle_new_user();
