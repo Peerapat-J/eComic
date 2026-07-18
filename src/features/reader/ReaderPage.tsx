@@ -32,6 +32,7 @@ import {
   Square,
   SquareSplitHorizontal,
   SquareSplitVertical,
+  Star,
   X,
 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -42,6 +43,12 @@ import type {
   ComicSeries,
 } from '../../lib/content/types';
 import { getHomeContentRepository } from '../home/contentSource';
+import {
+  createReaderAnalyticsRepository,
+  useEpisodeRating,
+  useReadingAnalytics,
+  type ReaderAnalyticsRepository,
+} from './readerAnalytics';
 import { clampPageIndex, isReaderMode, type ReaderMode } from './readerState';
 
 type ReaderState =
@@ -58,6 +65,7 @@ type ReaderState =
 
 type ReaderPageProps = {
   repository?: ContentRepository;
+  analyticsRepository?: ReaderAnalyticsRepository;
 };
 
 type ReaderMenuName = 'page' | 'chapter' | null;
@@ -476,11 +484,20 @@ function readerPaletteStyle(palette: ReaderPalette): CSSProperties {
   } as CSSProperties;
 }
 
-export function ReaderPage({ repository }: ReaderPageProps) {
+export function ReaderPage({
+  repository,
+  analyticsRepository,
+}: ReaderPageProps) {
   const { seriesSlug, episodeSlug } = useParams();
   const fallbackRepository = useRef<ContentRepository | null>(null);
+  const fallbackAnalyticsRepository = useRef<ReaderAnalyticsRepository | null>(
+    null,
+  );
   const resolvedRepository =
     repository ?? (fallbackRepository.current ??= getHomeContentRepository());
+  const resolvedAnalyticsRepository =
+    analyticsRepository ??
+    (fallbackAnalyticsRepository.current ??= createReaderAnalyticsRepository());
   const [state, setState] = useState<ReaderState>({ status: 'loading' });
 
   useEffect(() => {
@@ -549,6 +566,7 @@ export function ReaderPage({ repository }: ReaderPageProps) {
       episode={state.episode}
       episodes={state.episodes}
       pages={state.pages}
+      analyticsRepository={resolvedAnalyticsRepository}
     />
   );
 }
@@ -558,11 +576,13 @@ function Reader({
   episode,
   episodes,
   pages,
+  analyticsRepository,
 }: {
   series: ComicSeries;
   episode: ComicEpisode;
   episodes: ComicEpisode[];
   pages: ComicEpisodePage[];
+  analyticsRepository: ReaderAnalyticsRepository;
 }) {
   const navigate = useNavigate();
   const slideRef = useRef<HTMLDivElement>(null);
@@ -834,6 +854,21 @@ function Reader({
         ? { label: 'Lightbar Progress', Icon: RectangleEllipsis }
         : { label: 'Normal Progress', Icon: RectangleEllipsis };
   const progressValue = pageCount ? ((pageIndex + 1) / pageCount) * 100 : 0;
+  const {
+    rating,
+    summary: ratingSummary,
+    submitRating,
+  } = useEpisodeRating({
+    repository: analyticsRepository,
+    episodeId: episode.id,
+  });
+  useReadingAnalytics({
+    repository: analyticsRepository,
+    episodeId: episode.id,
+    pageCount,
+    pageNumber: currentPage?.page_number ?? 1,
+    mode,
+  });
 
   return (
     <main
@@ -1069,6 +1104,41 @@ function Reader({
               <button className="reader-comments-button" type="button">
                 <MessagesSquare aria-hidden="true" /> <span>0 comments</span>
               </button>
+            </section>
+
+            <section className="reader-panel-section reader-rating-section">
+              <div className="reader-rating-copy">
+                <strong>Rate this chapter</strong>
+                <span aria-live="polite">
+                  {ratingSummary.ratingCount
+                    ? `${ratingSummary.averageRating.toFixed(1)} / 5 · ${ratingSummary.ratingCount} rating${
+                        ratingSummary.ratingCount === 1 ? '' : 's'
+                      }`
+                    : 'No ratings yet'}
+                </span>
+              </div>
+              <div
+                className="reader-rating-stars"
+                role="group"
+                aria-label="Rate this chapter"
+              >
+                {[1, 2, 3, 4, 5].map((value) => (
+                  <button
+                    key={value}
+                    className={
+                      rating !== null && value <= rating
+                        ? 'is-selected'
+                        : undefined
+                    }
+                    type="button"
+                    aria-label={`Rate ${value} star${value === 1 ? '' : 's'}`}
+                    aria-pressed={rating === value}
+                    onClick={() => void submitRating(value)}
+                  >
+                    <Star aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
             </section>
 
             <section className="reader-panel-section reader-settings-section">

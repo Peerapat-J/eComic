@@ -1,7 +1,10 @@
 import type {
   ContentStatus,
+  EpisodeRatingRow,
   EpisodePageRow,
   EpisodeRow,
+  ReaderSessionRow,
+  ReadingEventRow,
   SeriesRow,
 } from './types';
 
@@ -34,9 +37,101 @@ export type Database = {
         Update: UpdateRow<EpisodePageRow>;
         Relationships: [];
       };
+      reader_sessions: {
+        Row: ReaderSessionRow;
+        Insert: Omit<
+          ReaderSessionRow,
+          | 'id'
+          | 'started_at'
+          | 'last_active_at'
+          | 'ended_at'
+          | 'active_seconds'
+          | 'max_page_number'
+          | 'completed_at'
+          | 'entry_source'
+          | 'created_at'
+          | 'updated_at'
+        > &
+          Partial<
+            Pick<
+              ReaderSessionRow,
+              | 'id'
+              | 'started_at'
+              | 'last_active_at'
+              | 'ended_at'
+              | 'active_seconds'
+              | 'max_page_number'
+              | 'completed_at'
+              | 'entry_source'
+              | 'created_at'
+              | 'updated_at'
+            >
+          >;
+        Update: UpdateRow<ReaderSessionRow>;
+        Relationships: [];
+      };
+      reading_events: {
+        Row: ReadingEventRow;
+        Insert: Omit<ReadingEventRow, 'id' | 'occurred_at' | 'created_at'> &
+          Partial<Pick<ReadingEventRow, 'id' | 'occurred_at' | 'created_at'>>;
+        Update: UpdateRow<ReadingEventRow>;
+        Relationships: [];
+      };
+      episode_ratings: {
+        Row: EpisodeRatingRow;
+        Insert: Omit<EpisodeRatingRow, 'id' | 'created_at' | 'updated_at'> &
+          Partial<Pick<EpisodeRatingRow, 'id' | 'created_at' | 'updated_at'>>;
+        Update: UpdateRow<EpisodeRatingRow>;
+        Relationships: [];
+      };
     };
-    Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Views: {
+      episode_rating_summaries: {
+        Row: {
+          episode_id: string;
+          average_rating: number;
+          rating_count: number;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+    };
+    Functions: {
+      finalize_reader_session: {
+        Args: {
+          p_session_id: string;
+          p_visitor_id: string;
+          p_active_seconds: number;
+          p_max_page_number: number;
+          p_completed: boolean;
+          p_reading_mode: string;
+        };
+        Returns: undefined;
+      };
+      record_reader_session_progress: {
+        Args: {
+          p_session_id: string;
+          p_visitor_id: string;
+          p_active_seconds: number;
+          p_max_page_number: number;
+          p_completed: boolean;
+          p_reading_mode: string;
+        };
+        Returns: undefined;
+      };
+      submit_episode_rating: {
+        Args: {
+          p_episode_id: string;
+          p_visitor_id: string;
+          p_rating: number;
+        };
+        Returns: Array<{
+          average_rating: number;
+          rating_count: number;
+        }>;
+      };
+    };
     Enums: {
       content_status: ContentStatus;
     };

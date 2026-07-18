@@ -59,3 +59,43 @@ export type ComicEpisodePage = Pick<
   EpisodePageRow,
   'id' | 'episode_id' | 'image_path' | 'alt_text' | 'page_number'
 >;
+
+export type ReaderSessionRow = {
+  id: string;
+  visitor_id: string;
+  episode_id: string;
+  started_at: string;
+  last_active_at: string;
+  ended_at: string | null;
+  active_seconds: number;
+  max_page_number: number;
+  completed_at: string | null;
+  reading_mode: 'page' | 'scroll' | 'slide';
+  device_type: string;
+  operating_system: string;
+  browser: string;
+  screen_bucket: string;
+  entry_source: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ReadingEventRow = {
+  id: string;
+  session_id: string;
+  event_type: 'started' | 'progress' | 'ended';
+  occurred_at: string;
+  active_seconds: number;
+  max_page_number: number;
+  completed: boolean;
+  created_at: string;
+};
+
+export type EpisodeRatingRow = {
+  id: string;
+  episode_id: string;
+  visitor_id: string;
+  rating: number;
+  created_at: string;
+  updated_at: string;
+};
