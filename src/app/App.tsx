@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { CatalogPage } from '../features/home/CatalogPage';
 import { ReaderPage } from '../features/reader/ReaderPage';
 import { ContentManagerPage } from '../features/admin/ContentManagerPage';
+import { DashboardPage } from '../features/dashboard/DashboardPage';
 import {
   AccessDeniedPage,
   AdminPage,
@@ -32,6 +33,14 @@ export default function App() {
         element={
           <RequirePermission permission="manage_content">
             <ContentManagerPage />
+          </RequirePermission>
+        }
+      />
+      <Route
+        path="/admin/dashboard"
+        element={
+          <RequirePermission permission="view_reports">
+            <DashboardPage />
           </RequirePermission>
         }
       />

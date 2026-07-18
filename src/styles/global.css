@@ -151,6 +151,125 @@ select {
   margin: 0 auto;
 }
 
+.dashboard-page {
+  min-height: 100vh;
+  max-width: 90rem;
+  padding: 2rem clamp(1.25rem, 4vw, 4.75rem) 4rem;
+  margin: 0 auto;
+}
+
+.dashboard-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #343943;
+}
+
+.dashboard-page__header h1 {
+  margin: 0.4rem 0;
+  color: #f4f2ed;
+  font-size: clamp(2rem, 5vw, 3.8rem);
+  letter-spacing: -0.06em;
+}
+
+.dashboard-page__header p:not(.admin-eyebrow),
+.dashboard-filter,
+.dashboard-summary span,
+.dashboard-summary small,
+.dashboard-table td span,
+.dashboard-status {
+  color: #aeb2ba;
+}
+
+.dashboard-filter {
+  display: grid;
+  width: min(100%, 22rem);
+  gap: 0.45rem;
+  margin: 1.5rem 0;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.dashboard-filter select {
+  width: 100%;
+  padding: 0.65rem;
+  color: #ece9e3;
+  background: #0b0c0f;
+  border: 1px solid #343943;
+}
+
+.dashboard-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.dashboard-summary article {
+  display: grid;
+  gap: 0.45rem;
+  min-height: 7rem;
+  padding: 1rem;
+  background: #121418;
+  border: 1px solid #30353e;
+}
+
+.dashboard-summary strong {
+  color: #f4f2ed;
+  font-size: clamp(1.3rem, 2.5vw, 2rem);
+}
+
+.dashboard-table-wrap {
+  margin-top: 1.5rem;
+  overflow-x: auto;
+  border: 1px solid #30353e;
+}
+
+.dashboard-table {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: collapse;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+  padding: 0.9rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #30353e;
+}
+
+.dashboard-table th {
+  color: #52c9c0;
+  font-size: 0.78rem;
+}
+
+.dashboard-table td {
+  color: #ece9e3;
+}
+
+.dashboard-table td strong,
+.dashboard-table td span {
+  display: block;
+}
+
+.dashboard-table td span {
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+}
+
+.dashboard-status {
+  padding: 1rem;
+  margin: 1.5rem 0 0;
+  background: #121418;
+  border: 1px solid #30353e;
+}
+
+.dashboard-status--error {
+  color: #ffd2cd;
+  border-color: #e59a91;
+}
+
 .content-manager__header,
 .episode-editor__actions,
 .page-editor__header {
@@ -344,6 +463,13 @@ select {
 }
 
 @media (max-width: 760px) {
+  .dashboard-page__header {
+    flex-direction: column;
+  }
+
+  .dashboard-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .content-manager__layout {
     grid-template-columns: 1fr;
   }

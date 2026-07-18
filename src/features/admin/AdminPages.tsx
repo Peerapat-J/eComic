@@ -105,6 +105,7 @@ export function AdminPage() {
     hasPermission(role, 'view_reports') && [
       'รายงานโครงการ',
       'ดูข้อมูลการอ่านและผลการมีส่วนร่วม',
+      '/admin/dashboard',
     ],
     hasPermission(role, 'manage_admins') && [
       'ผู้ดูแลระบบ',

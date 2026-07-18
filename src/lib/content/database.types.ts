@@ -145,6 +145,22 @@ export type Database = {
           rating_count: number;
         }>;
       };
+      get_basic_dashboard: {
+        Args: { p_series_id?: string | null };
+        Returns: Array<{
+          series_id: string;
+          series_title: string;
+          episode_id: string;
+          episode_title: string;
+          episode_number: number;
+          read_sessions: number;
+          completed_sessions: number;
+          total_active_seconds: number;
+          average_active_seconds: number;
+          average_rating: number;
+          rating_count: number;
+        }>;
+      };
     };
     Enums: {
       content_status: ContentStatus;
