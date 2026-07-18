@@ -557,6 +557,7 @@ function Reader({
   pages: ComicEpisodePage[];
 }) {
   const slideRef = useRef<HTMLDivElement>(null);
+  const scrollPageRefs = useRef<Array<HTMLDivElement | null>>([]);
   const touchStartX = useRef<number | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   const [zoom, setZoom] = useState(100);
@@ -650,6 +651,40 @@ function Reader({
   }, [mode, slidePosition]);
 
   useEffect(() => {
+    if (mode !== 'scroll' || !('IntersectionObserver' in window)) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const mostVisiblePage = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (left, right) => right.intersectionRatio - left.intersectionRatio,
+          )[0];
+        const index = Number(
+          mostVisiblePage?.target.getAttribute('data-reader-page-index'),
+        );
+
+        if (Number.isInteger(index)) {
+          setPageIndex((current) =>
+            current === index ? current : clampPageIndex(index, pageCount),
+          );
+        }
+      },
+      { threshold: [0.5, 0.75] },
+    );
+
+    scrollPageRefs.current.forEach((page) => {
+      if (page) {
+        observer.observe(page);
+      }
+    });
+
+    return () => observer.disconnect();
+  }, [mode, pageCount]);
+
+  useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (isSettingsDialogOpen || openReaderMenu !== null) {
         return;
@@ -675,6 +710,18 @@ function Reader({
     setPageIndex((current) =>
       clampPageIndex(current + pageOffsetForDirection(offset), pageCount),
     );
+  };
+
+  const selectPage = (nextPageIndex: number) => {
+    setPageIndex(clampPageIndex(nextPageIndex, pageCount));
+    setOpenReaderMenu(null);
+
+    if (mode === 'scroll') {
+      scrollPageRefs.current[nextPageIndex]?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
   };
 
   const onTouchStart = (event: TouchEvent<HTMLElement>) => {
@@ -784,8 +831,16 @@ function Reader({
             </section>
           ) : mode === 'scroll' ? (
             <div className="reader-scroll" style={readerZoomStyle(zoom)}>
-              {pages.map((page) => (
-                <ComicPageImage key={page.id} page={page} lazy />
+              {pages.map((page, index) => (
+                <div
+                  key={page.id}
+                  ref={(element) => {
+                    scrollPageRefs.current[index] = element;
+                  }}
+                  data-reader-page-index={index}
+                >
+                  <ComicPageImage page={page} lazy />
+                </div>
               ))}
             </div>
           ) : mode === 'slide' ? (
@@ -914,10 +969,7 @@ function Reader({
                           ? 'reader-menu-option is-selected'
                           : 'reader-menu-option'
                       }
-                      onClick={() => {
-                        setPageIndex(index);
-                        setOpenReaderMenu(null);
-                      }}
+                      onClick={() => selectPage(index)}
                     >
                       {page.page_number}
                     </button>
