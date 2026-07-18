@@ -1,9 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
-import { AuthProvider } from '../lib/auth/AuthProvider';
+import { describe, expect, it, vi } from 'vitest';
 import { AuthContext, type AuthContextValue } from '../lib/auth/authContext';
 import App from './App';
+
+vi.mock('../features/home/contentSource', async () => {
+  const { demoContentRepository } =
+    await import('../features/home/demoContentRepository');
+
+  return {
+    getHomeContentRepository: () => demoContentRepository,
+  };
+});
 
 const unauthenticated: AuthContextValue = {
   status: 'ready',
@@ -16,11 +24,11 @@ const unauthenticated: AuthContextValue = {
 describe('App', () => {
   it('renders the eComic landing page', async () => {
     render(
-      <AuthProvider>
+      <AuthContext.Provider value={unauthenticated}>
         <MemoryRouter>
           <App />
         </MemoryRouter>
-      </AuthProvider>,
+      </AuthContext.Provider>,
     );
 
     expect(
