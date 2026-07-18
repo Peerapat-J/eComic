@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(12);
 
 insert into public.series (id, slug, title, status, published_at)
 values (
@@ -154,6 +154,16 @@ set local role anon;
 select is_empty(
   $$select id from public.reader_sessions$$,
   'anonymous readers cannot enumerate analytics sessions'
+);
+
+select is_empty(
+  $$
+    update public.reader_sessions
+    set active_seconds = 999
+    where id = '00000000-0000-0000-0000-000000000201'
+    returning id
+  $$,
+  'anonymous readers cannot bypass the ownership RPC with a direct update'
 );
 
 select is_empty(
