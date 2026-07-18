@@ -22,6 +22,8 @@ npm run build
 
 ค่าของ Supabase ต้องเก็บใน `.env.local` เท่านั้น และห้าม commit secret ขึ้น repository
 
+ตั้ง `VITE_SUPABASE_CONTENT_BUCKET` ให้ตรงกับ public Storage bucket สำหรับภาพหน้าการ์ตูน (ค่าเริ่มต้นคือ `comic-pages`)
+
 แอปใช้ Hash Router เพื่อให้เปิดหรือ refresh URL บน GitHub Pages ได้โดยไม่เกิด 404
 
 แพลตฟอร์มเว็บสำหรับเผยแพร่การ์ตูนความรู้ด้านการอนุรักษ์พลังงานและสิ่งแวดล้อมภายในโรงเรียน พร้อมระบบติดตามการอ่าน แบบทดสอบ Quest การจัดการข้อมูลนักเรียน การออกใบประกาศ และ Dashboard สำหรับสรุปผลโครงการ
