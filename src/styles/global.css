@@ -32,6 +32,76 @@ select {
   margin: 0 auto;
 }
 
+.admin-list-page {
+  max-width: 72rem;
+  min-height: 100vh;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  margin: 0 auto;
+}
+
+.admin-list-page__header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #343943;
+}
+
+.admin-list-page__header h1 {
+  margin: 0.4rem 0;
+  color: #f4f2ed;
+  font-size: clamp(2rem, 5vw, 3.8rem);
+  letter-spacing: -0.06em;
+}
+
+.admin-list-page__header p:not(.admin-eyebrow),
+.admin-list-page__message {
+  color: #aeb2ba;
+}
+
+.admin-list-page__message {
+  padding: 0.8rem;
+  background: #121418;
+  border: 1px solid #343943;
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+  margin-top: 1.5rem;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #121418;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 0.85rem;
+  text-align: left;
+  border: 1px solid #343943;
+}
+
+.admin-table th {
+  color: #989da8;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.admin-table td strong,
+.admin-table td span {
+  display: block;
+}
+
+.admin-table td span {
+  margin-top: 0.2rem;
+  color: #989da8;
+  font-family: monospace;
+  font-size: 0.72rem;
+}
+
 .access-page {
   max-width: 38rem;
 }

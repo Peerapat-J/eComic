@@ -110,6 +110,7 @@ export function AdminPage() {
     hasPermission(role, 'manage_admins') && [
       'ผู้ดูแลระบบ',
       'กำหนดบทบาทและตรวจสอบสิทธิ์',
+      '/admin/users',
     ],
     hasPermission(role, 'view_audit_log') && [
       'Audit log',
