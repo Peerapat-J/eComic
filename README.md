@@ -20,11 +20,23 @@ npm test
 npm run build
 ```
 
-ค่าของ Supabase ต้องเก็บใน `.env.local` เท่านั้น และห้าม commit secret ขึ้น repository
+ค่าของ Supabase สำหรับเครื่องพัฒนาต้องเก็บใน `.env.local` และไม่ต้อง commit ไฟล์นี้ขึ้น repository
 
 ตั้ง `VITE_SUPABASE_CONTENT_BUCKET` ให้ตรงกับ public Storage bucket สำหรับภาพหน้าการ์ตูน (ค่าเริ่มต้นคือ `comic-pages`)
 
 แอปใช้ Hash Router เพื่อให้เปิดหรือ refresh URL บน GitHub Pages ได้โดยไม่เกิด 404
+
+### ตั้งค่า GitHub Pages ให้เชื่อม Supabase
+
+ก่อน merge หรือ push งานขึ้น `main` ให้เปิด GitHub repository → **Settings** → **Environments** → `github-pages` → **Environment variables** แล้วเพิ่มค่าต่อไปนี้จากหน้า Supabase project เดียวกันกับที่ใช้จริง:
+
+```text
+VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<Publishable key>
+VITE_SUPABASE_CONTENT_BUCKET=comic-pages
+```
+
+`VITE_SUPABASE_ANON_KEY` เป็น publishable key สำหรับเว็บ จึงปรากฏใน JavaScript ที่ browser ใช้ได้ตามปกติ แต่ห้ามใส่ `service_role` key เด็ดขาด. Workflow จะหยุดทันทีหากตั้งค่าข้อใดไม่ครบ เพื่อไม่ให้ deploy เว็บไซต์ที่เชื่อมฐานข้อมูลไม่ได้โดยไม่รู้ตัว
 
 แพลตฟอร์มเว็บสำหรับเผยแพร่การ์ตูนความรู้ด้านการอนุรักษ์พลังงานและสิ่งแวดล้อมภายในโรงเรียน พร้อมระบบติดตามการอ่าน แบบทดสอบ Quest การจัดการข้อมูลนักเรียน การออกใบประกาศ และ Dashboard สำหรับสรุปผลโครงการ
 
@@ -36,7 +48,7 @@ npm run build
 
 ## สถานะโครงการ
 
-ขณะนี้ repository อยู่ในช่วงเริ่มต้นและยังไม่มี implementation หลัก โดยได้วางแผนงานเป็น Issues และ Milestones ตาม Phase ของระบบแล้ว
+Phase 1 รองรับการเผยแพร่ Series/Episode, อ่านการ์ตูน 4 รูปแบบ, เก็บสถิติแบบไม่ระบุตัวตน, ให้คะแนนดาว, จัดการเนื้อหาโดยผู้ดูแล และ Dashboard พื้นฐานแล้ว. Quest, ใบประกาศ และรายงานโครงการฉบับเต็มเป็นงาน Phase ถัดไปและยังไม่ใช่ส่วนของเว็บไซต์ที่เปิดใช้งานในตอนนี้
 
 รายละเอียดงานทั้งหมดอยู่ที่หน้า [Issues](https://github.com/Peerapat-J/eComic/issues)
 
