@@ -356,6 +356,27 @@ select {
   font-weight: 650;
 }
 
+.series-status {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  background: #0b0c0f;
+  border: 1px solid #343943;
+}
+
+.series-status div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #aaa69e;
+  font-size: 0.8rem;
+}
+
+.series-status strong {
+  color: #56c7c3;
+}
+
 .episode-library__items {
   display: grid;
   gap: 0.5rem;

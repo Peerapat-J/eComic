@@ -39,6 +39,7 @@ export type SeriesCreateInput = Pick<
 export interface AdminContentRepository {
   listSeries(): Promise<SeriesRow[]>;
   createSeries(input: SeriesCreateInput): Promise<SeriesRow>;
+  setSeriesStatus(seriesId: string, status: ContentStatus): Promise<SeriesRow>;
   listEpisodes(seriesId: string): Promise<EditableEpisode[]>;
   listPages(episodeId: string): Promise<EpisodePageRow[]>;
   saveEpisode(
@@ -112,6 +113,26 @@ class SupabaseAdminContentRepository implements AdminContentRepository {
       throw new AdminContentRepositoryError('ไม่สามารถสร้างเรื่องการ์ตูนได้', {
         cause: error,
       });
+    return data;
+  }
+
+  async setSeriesStatus(seriesId: string, status: ContentStatus) {
+    const { data, error } = await this.client
+      .from('series')
+      .update({
+        status,
+        published_at: status === 'published' ? new Date().toISOString() : null,
+      })
+      .eq('id', seriesId)
+      .select()
+      .single();
+    if (error)
+      throw new AdminContentRepositoryError(
+        status === 'published'
+          ? 'ไม่สามารถเผยแพร่เรื่องการ์ตูนได้'
+          : 'ไม่สามารถย้ายเรื่องกลับเป็น draft ได้',
+        { cause: error },
+      );
     return data;
   }
 

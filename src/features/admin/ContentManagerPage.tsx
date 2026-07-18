@@ -87,6 +87,9 @@ export function ContentManagerPage({
   const [draggedPage, setDraggedPage] = useState<number | null>(null);
   const [showSeriesForm, setShowSeriesForm] = useState(false);
   const [newSeries, setNewSeries] = useState<SeriesCreateInput>(blankSeries);
+  const [seriesBusy, setSeriesBusy] = useState(false);
+
+  const selectedSeries = series.find((item) => item.id === editor.seriesId);
 
   const loadEpisodes = useCallback(
     async (seriesId: string) => {
@@ -160,6 +163,38 @@ export function ContentManagerPage({
       setMessage(
         error instanceof Error ? error.message : 'สร้างเรื่องไม่สำเร็จ',
       );
+    }
+  };
+
+  const toggleSeriesStatus = async () => {
+    if (!selectedSeries || seriesBusy) return;
+    const nextStatus =
+      selectedSeries.status === 'published' ? 'draft' : 'published';
+    setSeriesBusy(true);
+    setMessage(
+      nextStatus === 'published'
+        ? 'กำลังเผยแพร่เรื่องการ์ตูน…'
+        : 'กำลังย้ายเรื่องกลับเป็น draft…',
+    );
+    try {
+      const saved = await contentRepository.setSeriesStatus(
+        selectedSeries.id,
+        nextStatus,
+      );
+      setSeries((current) =>
+        current.map((item) => (item.id === saved.id ? saved : item)),
+      );
+      setMessage(
+        nextStatus === 'published'
+          ? 'เผยแพร่เรื่องแล้ว ตอนที่เผยแพร่จะปรากฏในหน้า public'
+          : 'ย้ายเรื่องกลับเป็น draft แล้ว เนื้อหาจะถูกซ่อนจากหน้า public',
+      );
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'เปลี่ยนสถานะเรื่องไม่สำเร็จ',
+      );
+    } finally {
+      setSeriesBusy(false);
     }
   };
 
@@ -264,6 +299,34 @@ export function ContentManagerPage({
               ))}
             </select>
           </label>
+          {selectedSeries && (
+            <section className="series-status" aria-label="สถานะเรื่องการ์ตูน">
+              <div>
+                <span>สถานะเรื่อง</span>
+                <strong>
+                  {selectedSeries.status === 'published'
+                    ? 'เผยแพร่แล้ว'
+                    : 'Draft'}
+                </strong>
+              </div>
+              <button
+                className={
+                  selectedSeries.status === 'published'
+                    ? 'secondary-button'
+                    : 'primary-button'
+                }
+                disabled={seriesBusy}
+                onClick={() => void toggleSeriesStatus()}
+                type="button"
+              >
+                {seriesBusy
+                  ? 'กำลังบันทึก…'
+                  : selectedSeries.status === 'published'
+                    ? 'ย้ายเรื่องกลับ Draft'
+                    : 'เผยแพร่เรื่อง'}
+              </button>
+            </section>
+          )}
           {showSeriesForm ? (
             <section
               aria-label="สร้างเรื่องการ์ตูนใหม่"

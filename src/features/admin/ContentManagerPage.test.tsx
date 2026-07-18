@@ -33,6 +33,20 @@ const repository: AdminContentRepository = {
       updated_at: '',
     };
   },
+  async setSeriesStatus(seriesId, status) {
+    return {
+      id: seriesId,
+      slug: 'energy',
+      title: 'พลังงาน',
+      description: null,
+      cover_image_path: null,
+      display_order: 0,
+      status,
+      published_at: status === 'published' ? '2026-07-19T00:00:00Z' : null,
+      created_at: '',
+      updated_at: '',
+    };
+  },
   async listEpisodes() {
     return [
       {
@@ -148,6 +162,33 @@ describe('ContentManagerPage', () => {
     });
     expect(
       await screen.findByRole('option', { name: 'ห้องเรียนประหยัดพลังงาน' }),
+    ).toBeInTheDocument();
+  });
+
+  it('lets an admin publish a draft series for the public catalog', async () => {
+    const setSeriesStatus = vi.fn(repository.setSeriesStatus);
+    render(
+      <MemoryRouter>
+        <ContentManagerPage
+          repository={{
+            ...repository,
+            async listSeries() {
+              const [item] = await repository.listSeries();
+              return [{ ...item, status: 'draft', published_at: null }];
+            },
+            setSeriesStatus,
+          }}
+        />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'เผยแพร่เรื่อง' }),
+    );
+
+    expect(setSeriesStatus).toHaveBeenCalledWith('series-1', 'published');
+    expect(
+      await screen.findByRole('button', { name: 'ย้ายเรื่องกลับ Draft' }),
     ).toBeInTheDocument();
   });
 });
