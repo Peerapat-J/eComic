@@ -105,9 +105,9 @@ describe('content mapper', () => {
     ).toEqual([1, 2, 3]);
   });
 
-  it('requires stored cover paths to be absolute HTTP URLs', () => {
-    expect(() =>
+  it('keeps a storage key for the repository to resolve', () => {
+    expect(
       mapSeries({ ...seriesRow, cover_image_path: 'covers/energy.jpg' }),
-    ).toThrow('พาธรูปเนื้อหาต้องเป็น URL แบบ absolute');
+    ).toHaveProperty('cover_image_path', 'covers/energy.jpg');
   });
 });

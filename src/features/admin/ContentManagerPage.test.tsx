@@ -1,0 +1,98 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+import type { AdminContentRepository } from './AdminContentRepository';
+import { ContentManagerPage } from './ContentManagerPage';
+
+const repository: AdminContentRepository = {
+  async listSeries() {
+    return [
+      {
+        id: 'series-1',
+        slug: 'energy',
+        title: 'พลังงาน',
+        description: null,
+        cover_image_path: null,
+        display_order: 0,
+        status: 'published',
+        published_at: null,
+        created_at: '',
+        updated_at: '',
+      },
+    ];
+  },
+  async listEpisodes() {
+    return [
+      {
+        id: 'episode-1',
+        series_id: 'series-1',
+        slug: 'first',
+        title: 'ตอนแรก',
+        description: null,
+        cover_image_path: null,
+        episode_number: 1,
+        display_order: 0,
+        status: 'draft',
+      },
+    ];
+  },
+  async listPages() {
+    return [
+      {
+        id: 'page-1',
+        episode_id: 'episode-1',
+        image_path: 'first.png',
+        alt_text: null,
+        page_number: 1,
+        created_at: '',
+        updated_at: '',
+      },
+      {
+        id: 'page-2',
+        episode_id: 'episode-1',
+        image_path: 'second.png',
+        alt_text: null,
+        page_number: 2,
+        created_at: '',
+        updated_at: '',
+      },
+    ];
+  },
+  async saveEpisode(input) {
+    return {
+      ...input,
+      id: input.id ?? 'episode-1',
+      cover_image_path: input.cover_image_path,
+    };
+  },
+  async deleteEpisode() {},
+};
+
+describe('ContentManagerPage', () => {
+  it('adds uploads and reorders pages through drag and drop', async () => {
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:new-page'),
+    });
+    render(
+      <MemoryRouter>
+        <ContentManagerPage repository={repository} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /ตอนแรก/ }));
+
+    expect(await screen.findByText('first.png')).toBeInTheDocument();
+    const pageRows = screen.getAllByRole('listitem');
+    fireEvent.dragStart(pageRows[1]);
+    fireEvent.drop(pageRows[0]);
+    expect(
+      within(screen.getAllByRole('listitem')[0]).getByText('second.png'),
+    ).toBeInTheDocument();
+
+    const file = new File(['page'], 'new-page.png', { type: 'image/png' });
+    fireEvent.change(screen.getByLabelText('เพิ่มภาพ'), {
+      target: { files: [file] },
+    });
+    expect(await screen.findByText('new-page.png')).toBeInTheDocument();
+  });
+});

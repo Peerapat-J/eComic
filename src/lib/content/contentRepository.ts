@@ -84,7 +84,12 @@ class SupabaseContentRepository implements ContentRepository {
       });
     }
 
-    return orderSeries(data.map(mapSeries));
+    return orderSeries(
+      data.map(mapSeries).map((series) => ({
+        ...series,
+        cover_image_path: this.resolveContentImagePath(series.cover_image_path),
+      })),
+    );
   }
 
   async listPublishedEpisodes(seriesSlug: string): Promise<ComicEpisode[]> {
@@ -107,7 +112,14 @@ class SupabaseContentRepository implements ContentRepository {
       });
     }
 
-    return orderEpisodes(data.map(mapEpisode));
+    return orderEpisodes(
+      data.map(mapEpisode).map((episode) => ({
+        ...episode,
+        cover_image_path: this.resolveContentImagePath(
+          episode.cover_image_path,
+        ),
+      })),
+    );
   }
 
   async listPublishedEpisodePages(
@@ -131,13 +143,14 @@ class SupabaseContentRepository implements ContentRepository {
 
         return {
           ...page,
-          image_path: this.resolvePageImagePath(page.image_path),
+          image_path: this.resolveContentImagePath(page.image_path) ?? '',
         };
       }),
     );
   }
 
-  private resolvePageImagePath(imagePath: string) {
+  private resolveContentImagePath(imagePath: string | null) {
+    if (imagePath === null) return null;
     try {
       const { protocol } = new URL(imagePath);
       if (protocol === 'http:' || protocol === 'https:') {

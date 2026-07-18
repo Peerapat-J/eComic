@@ -137,6 +137,214 @@ select {
   margin-bottom: 0;
 }
 
+.admin-menu a {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #52c9c0;
+  font-weight: 700;
+}
+
+.content-manager {
+  min-height: 100vh;
+  max-width: 90rem;
+  padding: 2rem clamp(1.25rem, 4vw, 4.75rem) 4rem;
+  margin: 0 auto;
+}
+
+.content-manager__header,
+.episode-editor__actions,
+.page-editor__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.content-manager__header {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #343943;
+}
+
+.content-manager__header h1 {
+  margin: 0.4rem 0;
+  color: #f4f2ed;
+  font-size: clamp(2rem, 5vw, 3.8rem);
+  letter-spacing: -0.06em;
+}
+
+.content-manager__header p:not(.admin-eyebrow),
+.editor-message,
+.episode-preview p {
+  color: #aeb2ba;
+}
+
+.content-manager__layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-top: 1.5rem;
+}
+
+.episode-library,
+.episode-editor {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.episode-library {
+  padding: 1rem;
+  background: #121418;
+  border: 1px solid #30353e;
+}
+
+.episode-library label,
+.editor-fields label,
+.upload-field {
+  display: grid;
+  gap: 0.45rem;
+  color: #c4c3c0;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.episode-library select,
+.editor-fields input,
+.editor-fields select,
+.editor-fields textarea,
+.page-editor input {
+  width: 100%;
+  padding: 0.65rem;
+  color: #ece9e3;
+  background: #0b0c0f;
+  border: 1px solid #343943;
+}
+
+.episode-library__items {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.episode-library__items button {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.8rem;
+  color: #ece9e3;
+  text-align: left;
+  background: #17191e;
+  border: 1px solid #343943;
+  cursor: pointer;
+}
+
+.episode-library__items button.is-selected {
+  border-color: #52c9c0;
+}
+
+.episode-library__items span,
+.episode-library__items small {
+  color: #989da8;
+  font-size: 0.72rem;
+}
+
+.episode-editor {
+  padding: clamp(1rem, 3vw, 2rem);
+  background: #121418;
+  border: 1px solid #30353e;
+}
+
+.editor-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.editor-fields label:last-child {
+  grid-column: 1 / -1;
+}
+
+.upload-field {
+  padding: 1rem;
+  border: 1px dashed #4f5965;
+}
+
+.page-editor {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.page-editor li {
+  display: grid;
+  grid-template-columns: auto minmax(8rem, 1fr) minmax(9rem, 1fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.65rem;
+  background: #17191e;
+  border: 1px solid #343943;
+  cursor: grab;
+}
+
+.page-editor__number {
+  display: grid;
+  width: 1.65rem;
+  height: 1.65rem;
+  color: #0b0c0f;
+  background: #52c9c0;
+  border-radius: 50%;
+  font-weight: 800;
+  place-items: center;
+}
+
+.page-editor__name {
+  overflow: hidden;
+  color: #d4d1ca;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-editor button,
+.danger-button {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.65rem;
+  color: #f4f2ed;
+  background: transparent;
+  border: 1px solid #e59a91;
+  cursor: pointer;
+}
+
+.editor-errors {
+  padding: 0.75rem 1rem 0.75rem 2rem;
+  margin: 0;
+  color: #ffd2cd;
+  background: #392125;
+}
+
+.episode-preview {
+  padding: 1rem;
+  border: 1px solid #52c9c0;
+}
+
+@media (max-width: 760px) {
+  .content-manager__layout {
+    grid-template-columns: 1fr;
+  }
+  .editor-fields {
+    grid-template-columns: 1fr;
+  }
+  .content-manager__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .page-editor li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .page-editor input {
+    grid-column: 1 / -1;
+  }
+}
+
 .catalog-page {
   min-height: 100vh;
   padding: 1.25rem clamp(1.25rem, 4vw, 4.75rem) 4rem;

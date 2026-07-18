@@ -32,20 +32,7 @@ export function mapEpisode(row: EpisodeRow): ComicEpisode {
 }
 
 function mapContentImagePath(imagePath: string | null): string | null {
-  if (imagePath === null) {
-    return null;
-  }
-
-  try {
-    const { protocol } = new URL(imagePath);
-    if (protocol === 'http:' || protocol === 'https:') {
-      return imagePath;
-    }
-  } catch {
-    // Report a clear content error below instead of rendering a broken image.
-  }
-
-  throw new Error('พาธรูปเนื้อหาต้องเป็น URL แบบ absolute');
+  return imagePath;
 }
 
 export function mapEpisodePage(row: EpisodePageRow): ComicEpisodePage {

@@ -96,6 +96,7 @@ export function AdminPage() {
     hasPermission(role, 'manage_content') && [
       'จัดการเนื้อหาการ์ตูน',
       'สร้าง แก้ไข และเผยแพร่ตอนการ์ตูน',
+      '/admin/content',
     ],
     hasPermission(role, 'review_certificates') && [
       'ตรวจใบประกาศ',
@@ -113,7 +114,7 @@ export function AdminPage() {
       'Audit log',
       'ติดตามการแก้ไขข้อมูลสำคัญ',
     ],
-  ].filter(Boolean) as [string, string][];
+  ].filter(Boolean) as [string, string, string?][];
 
   return (
     <main className="admin-page">
@@ -131,10 +132,11 @@ export function AdminPage() {
         </div>
       </header>
       <section aria-label="เมนูที่ได้รับอนุญาต" className="admin-menu">
-        {menu.map(([title, description]) => (
+        {menu.map(([title, description, path]) => (
           <article key={title}>
             <h2>{title}</h2>
             <p>{description}</p>
+            {path && <Link to={path}>เปิดหน้าจัดการ →</Link>}
           </article>
         ))}
       </section>
