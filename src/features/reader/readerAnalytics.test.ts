@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   calculateActiveSeconds,
   calculateRatingSummary,
@@ -12,6 +12,9 @@ import {
 } from './readerAnalytics';
 
 describe('reader analytics', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
   it('counts only completed active time', () => {
     expect(calculateActiveSeconds(0)).toBe(0);
     expect(calculateActiveSeconds(1_999)).toBe(1);
@@ -115,6 +118,35 @@ describe('reader analytics', () => {
 
     expect(endSessionOnPageExit).toHaveBeenCalledOnce();
     unmount();
+  });
+
+  it('does not pretend a rejected rating was saved', async () => {
+    const repository: ReaderAnalyticsRepository = {
+      startSession: async () => undefined,
+      recordProgress: async () => undefined,
+      endSession: async () => undefined,
+      endSessionOnPageExit: () => undefined,
+      getRatingSummary: async () => ({ averageRating: 4, ratingCount: 3 }),
+      upsertRating: async () => {
+        throw new Error('offline');
+      },
+    };
+    const { result } = renderHook(() =>
+      useEpisodeRating({ repository, episodeId: 'chapter-1' }),
+    );
+
+    await act(async () => {
+      await result.current.submitRating(5);
+    });
+
+    expect(result.current.rating).toBeNull();
+    expect(result.current.ratingError).toBe(
+      'ส่งคะแนนไม่สำเร็จ กรุณาลองอีกครั้ง',
+    );
+    expect(result.current.summary).toEqual({
+      averageRating: 4,
+      ratingCount: 3,
+    });
   });
 });
 

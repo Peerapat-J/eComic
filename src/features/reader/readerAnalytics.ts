@@ -301,10 +301,12 @@ export function useEpisodeRating({
   const [rating, setRating] = useState<number | null>(() =>
     readLocalRating(episodeId),
   );
+  const [ratingError, setRatingError] = useState<string | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
     setRating(readLocalRating(episodeId));
+    setRatingError(null);
     void repository
       .getRatingSummary(episodeId)
       .then((nextSummary) => {
@@ -320,7 +322,9 @@ export function useEpisodeRating({
   }, [episodeId, repository]);
 
   const submitRating = async (nextRating: number) => {
+    const previousRating = rating;
     const visitorId = getOrCreateAnonymousVisitorId();
+    setRatingError(null);
     writeLocalRating(episodeId, nextRating);
     setRating(nextRating);
 
@@ -332,11 +336,17 @@ export function useEpisodeRating({
       });
       setSummary(await repository.getRatingSummary(episodeId));
     } catch {
-      setSummary({ averageRating: nextRating, ratingCount: 1 });
+      if (previousRating === null) {
+        removeLocalRating(episodeId);
+      } else {
+        writeLocalRating(episodeId, previousRating);
+      }
+      setRating(previousRating);
+      setRatingError('ส่งคะแนนไม่สำเร็จ กรุณาลองอีกครั้ง');
     }
   };
 
-  return { rating, summary, submitRating };
+  return { rating, ratingError, summary, submitRating };
 }
 
 class SupabaseReaderAnalyticsRepository implements ReaderAnalyticsRepository {
@@ -500,5 +510,13 @@ function writeLocalRating(episodeId: string, rating: number) {
     window.localStorage.getItem(ratingStorageKey) ?? '{}',
   ) as Record<string, number>;
   ratings[episodeId] = rating;
+  window.localStorage.setItem(ratingStorageKey, JSON.stringify(ratings));
+}
+
+function removeLocalRating(episodeId: string) {
+  const ratings = JSON.parse(
+    window.localStorage.getItem(ratingStorageKey) ?? '{}',
+  ) as Record<string, number>;
+  delete ratings[episodeId];
   window.localStorage.setItem(ratingStorageKey, JSON.stringify(ratings));
 }

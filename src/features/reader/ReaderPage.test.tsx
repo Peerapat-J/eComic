@@ -9,6 +9,19 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { ContentRepository } from '../../lib/content/contentRepository';
 import { ReaderPage } from './ReaderPage';
+import type { ReaderAnalyticsRepository } from './readerAnalytics';
+
+let ratingSummary = { averageRating: 0, ratingCount: 0 };
+const analyticsRepository: ReaderAnalyticsRepository = {
+  startSession: async () => undefined,
+  recordProgress: async () => undefined,
+  endSession: async () => undefined,
+  endSessionOnPageExit: () => undefined,
+  getRatingSummary: async () => ratingSummary,
+  upsertRating: async ({ rating }) => {
+    ratingSummary = { averageRating: rating, ratingCount: 1 };
+  },
+};
 
 const repository: ContentRepository = {
   async listPublishedSeries() {
@@ -88,6 +101,7 @@ const multiEpisodeRepository: ContentRepository = {
 describe('ReaderPage', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    ratingSummary = { averageRating: 0, ratingCount: 0 };
   });
 
   it('keeps the current page while changing modes', async () => {
@@ -100,7 +114,12 @@ describe('ReaderPage', () => {
         <Routes>
           <Route
             path="/series/:seriesSlug/episodes/:episodeSlug"
-            element={<ReaderPage repository={repository} />}
+            element={
+              <ReaderPage
+                repository={repository}
+                analyticsRepository={analyticsRepository}
+              />
+            }
           />
         </Routes>
       </MemoryRouter>,
@@ -204,7 +223,12 @@ describe('ReaderPage', () => {
         <Routes>
           <Route
             path="/series/:seriesSlug/episodes/:episodeSlug"
-            element={<ReaderPage repository={multiEpisodeRepository} />}
+            element={
+              <ReaderPage
+                repository={multiEpisodeRepository}
+                analyticsRepository={analyticsRepository}
+              />
+            }
           />
         </Routes>
       </MemoryRouter>,

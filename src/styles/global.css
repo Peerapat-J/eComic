@@ -1174,6 +1174,13 @@ select {
   gap: 0.25rem;
 }
 
+.reader-rating-error {
+  grid-column: 1 / -1;
+  margin: 0.5rem 0 0;
+  color: #ffd2cd;
+  font-size: 0.78rem;
+}
+
 .reader-rating-stars button {
   display: grid;
   min-width: 0;

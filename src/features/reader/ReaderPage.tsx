@@ -864,6 +864,7 @@ function Reader({
   const progressValue = pageCount ? ((pageIndex + 1) / pageCount) * 100 : 0;
   const {
     rating,
+    ratingError,
     summary: ratingSummary,
     submitRating,
   } = useEpisodeRating({
@@ -1156,6 +1157,11 @@ function Reader({
                   </button>
                 ))}
               </div>
+              {ratingError && (
+                <p className="reader-rating-error" role="alert">
+                  {ratingError}
+                </p>
+              )}
             </section>
 
             <section className="reader-panel-section reader-settings-section">
