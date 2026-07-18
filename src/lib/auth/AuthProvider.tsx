@@ -1,26 +1,14 @@
 import type { Session, User } from '@supabase/supabase-js';
-import { createClient } from '@supabase/supabase-js';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import type { Database } from '../content/database.types';
 import type { ProfileRow } from '../content/types';
+import { getAuthenticatedSupabaseClient } from '../supabase/authenticatedClient';
 import {
   AuthContext,
   type AuthContextValue,
   type AuthStatus,
 } from './authContext';
 
-function createAuthClient() {
-  const url = import.meta.env.VITE_SUPABASE_URL;
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-  if (!url || !anonKey) {
-    return null;
-  }
-
-  return createClient<Database>(url, anonKey);
-}
-
-const authClient = createAuthClient();
+const authClient = getAuthenticatedSupabaseClient();
 const postAuthRedirectStorageKey = 'ecomic.postAuthRedirect';
 
 async function getProfile(user: User): Promise<ProfileRow | null> {

@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../lib/content/database.types';
 import type {
   ContentStatus,
@@ -6,6 +6,7 @@ import type {
   EpisodeRow,
   SeriesRow,
 } from '../../lib/content/types';
+import { getAuthenticatedSupabaseClient } from '../../lib/supabase/authenticatedClient';
 import { createStoragePath, type EditorPage } from './contentEditorState';
 
 const defaultContentBucket = 'comic-pages';
@@ -54,12 +55,11 @@ export class AdminContentRepositoryError extends Error {
   }
 }
 
-function configuration() {
-  const url = import.meta.env.VITE_SUPABASE_URL;
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-  if (!url || !anonKey)
+function authenticatedClient() {
+  const client = getAuthenticatedSupabaseClient();
+  if (!client)
     throw new AdminContentRepositoryError('ยังไม่ได้ตั้งค่า Supabase');
-  return { url, anonKey };
+  return client;
 }
 
 function bucketName() {
@@ -73,10 +73,7 @@ function isStoragePath(path: string | null) {
 }
 
 export function createAdminContentRepository(
-  client: SupabaseClient<Database> = createClient<Database>(
-    configuration().url,
-    configuration().anonKey,
-  ),
+  client: SupabaseClient<Database> = authenticatedClient(),
 ): AdminContentRepository {
   return new SupabaseAdminContentRepository(client);
 }

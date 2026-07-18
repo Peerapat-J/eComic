@@ -1,6 +1,7 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../lib/content/database.types';
 import type { SeriesRow } from '../../lib/content/types';
+import { getAuthenticatedSupabaseClient } from '../../lib/supabase/authenticatedClient';
 
 export type DashboardEpisodeMetric = {
   series_id: string;
@@ -21,18 +22,14 @@ export interface DashboardRepository {
   listMetrics(seriesId: string | null): Promise<DashboardEpisodeMetric[]>;
 }
 
-function configuration() {
-  const url = import.meta.env.VITE_SUPABASE_URL;
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-  if (!url || !anonKey) throw new Error('ยังไม่ได้ตั้งค่า Supabase');
-  return { url, anonKey };
+function authenticatedClient() {
+  const client = getAuthenticatedSupabaseClient();
+  if (!client) throw new Error('ยังไม่ได้ตั้งค่า Supabase');
+  return client;
 }
 
 export function createDashboardRepository(
-  client: SupabaseClient<Database> = createClient<Database>(
-    configuration().url,
-    configuration().anonKey,
-  ),
+  client: SupabaseClient<Database> = authenticatedClient(),
 ): DashboardRepository {
   return {
     async listSeries() {
