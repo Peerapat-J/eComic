@@ -1,5 +1,5 @@
 begin;
-select plan(7);
+select plan(10);
 
 insert into public.series (id, slug, title, status, published_at)
 values (
@@ -90,6 +90,51 @@ select lives_ok(
   $$,
   'anonymous reader can record an event for its session'
 );
+
+select lives_ok(
+  $$
+    select public.record_reader_session_progress(
+      '00000000-0000-0000-0000-000000000201',
+      '00000000-0000-0000-0000-000000000202',
+      60,
+      6,
+      true,
+      'page'
+    )
+  $$,
+  'anonymous reader can update session progress'
+);
+
+select lives_ok(
+  $$
+    select public.record_reader_session_progress(
+      '00000000-0000-0000-0000-000000000201',
+      '00000000-0000-0000-0000-000000000202',
+      10,
+      2,
+      false,
+      'page'
+    )
+  $$,
+  'a delayed progress update is accepted'
+);
+
+reset role;
+
+select results_eq(
+  $$
+    select
+      active_seconds::text,
+      max_page_number::text,
+      (completed_at is not null)::text
+    from public.reader_sessions
+    where id = '00000000-0000-0000-0000-000000000201'
+  $$,
+  $$values ('60'::text, '6'::text, 'true'::text)$$,
+  'delayed progress cannot reduce an existing session snapshot'
+);
+
+set local role anon;
 
 select is_empty(
   $$select id from public.reader_sessions$$,

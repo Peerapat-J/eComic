@@ -113,6 +113,43 @@ with check (
   public.is_published_reader_session(session_id)
 );
 
+create function public.record_reader_session_progress(
+  p_session_id uuid,
+  p_visitor_id uuid,
+  p_active_seconds integer,
+  p_max_page_number integer,
+  p_completed boolean,
+  p_reading_mode text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.reader_sessions
+  set
+    last_active_at = timezone('utc', now()),
+    active_seconds = greatest(reader_sessions.active_seconds, p_active_seconds),
+    max_page_number = greatest(reader_sessions.max_page_number, p_max_page_number),
+    completed_at = case
+      when reader_sessions.completed_at is not null then reader_sessions.completed_at
+      when p_completed then timezone('utc', now())
+      else null
+    end,
+    reading_mode = p_reading_mode
+  where id = p_session_id
+    and visitor_id = p_visitor_id;
+end;
+$$;
+
+revoke execute on function public.record_reader_session_progress(
+  uuid, uuid, integer, integer, boolean, text
+) from public;
+grant execute on function public.record_reader_session_progress(
+  uuid, uuid, integer, integer, boolean, text
+) to anon, authenticated;
+
 create view public.episode_rating_summaries as
 select
   episode_ratings.episode_id,

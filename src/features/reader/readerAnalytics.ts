@@ -321,17 +321,14 @@ class SupabaseReaderAnalyticsRepository implements ReaderAnalyticsRepository {
   }
 
   async recordProgress(session: ReaderSessionSnapshot) {
-    const { error } = await this.client
-      .from('reader_sessions')
-      .update({
-        last_active_at: new Date().toISOString(),
-        active_seconds: session.activeSeconds,
-        max_page_number: session.maxPageNumber,
-        completed_at: session.completed ? new Date().toISOString() : null,
-        reading_mode: session.mode,
-      })
-      .eq('id', session.id)
-      .eq('visitor_id', session.visitorId);
+    const { error } = await this.client.rpc('record_reader_session_progress', {
+      p_session_id: session.id,
+      p_visitor_id: session.visitorId,
+      p_active_seconds: session.activeSeconds,
+      p_max_page_number: session.maxPageNumber,
+      p_completed: session.completed,
+      p_reading_mode: session.mode,
+    });
     if (error) throw error;
 
     await this.insertEvent(session, 'progress');
