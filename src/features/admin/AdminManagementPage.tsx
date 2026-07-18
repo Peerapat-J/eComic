@@ -8,7 +8,6 @@ const roles: Array<{ value: ProfileRole; label: string }> = [
   { value: 'super_admin', label: 'Super Admin' },
   { value: 'content_admin', label: 'Content Admin' },
   { value: 'report_viewer', label: 'Report Viewer' },
-  { value: 'certificate_reviewer', label: 'Certificate Reviewer' },
 ];
 
 export function AdminManagementPage({
@@ -117,6 +116,11 @@ export function AdminManagementPage({
                         }
                       >
                         <option value="">ไม่มีสิทธิ์ผู้ดูแล</option>
+                        {profile.role === 'certificate_reviewer' && (
+                          <option disabled value="certificate_reviewer">
+                            Certificate Reviewer (ยังไม่เปิดใช้งาน)
+                          </option>
+                        )}
                         {roles.map((role) => (
                           <option key={role.value} value={role.value}>
                             {role.label}

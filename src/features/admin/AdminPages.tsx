@@ -98,10 +98,6 @@ export function AdminPage() {
       'สร้าง แก้ไข และเผยแพร่ตอนการ์ตูน',
       '/admin/content',
     ],
-    hasPermission(role, 'review_certificates') && [
-      'ตรวจใบประกาศ',
-      'พิจารณาคำขอและสถานะใบประกาศ',
-    ],
     hasPermission(role, 'view_reports') && [
       'รายงานโครงการ',
       'ดูข้อมูลการอ่านและผลการมีส่วนร่วม',

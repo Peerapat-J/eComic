@@ -111,4 +111,32 @@ describe('App', () => {
       await screen.findByRole('heading', { name: 'ศูนย์ควบคุม' }),
     ).toBeInTheDocument();
   });
+
+  it('does not advertise the out-of-scope certificate module', async () => {
+    render(
+      <AuthContext.Provider
+        value={{
+          ...unauthenticated,
+          profile: {
+            id: 'super-admin',
+            role: 'super_admin',
+            display_name: 'Super Admin',
+            created_at: '',
+            updated_at: '',
+          },
+        }}
+      >
+        <MemoryRouter initialEntries={['/admin']}>
+          <App />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'ศูนย์ควบคุม' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'ตรวจใบประกาศ' }),
+    ).not.toBeInTheDocument();
+  });
 });
