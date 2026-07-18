@@ -1,5 +1,5 @@
 begin;
-select plan(6);
+select plan(7);
 
 insert into public.series (id, slug, title, status, published_at)
 values (
@@ -27,6 +27,38 @@ values (
   1,
   'published',
   now()
+);
+
+insert into public.series (id, slug, title, status)
+values (
+  '00000000-0000-0000-0000-000000000102',
+  'analytics-draft-series',
+  'เรื่องสถิติการอ่านฉบับร่าง',
+  'draft'
+);
+
+insert into public.episodes (
+  id,
+  series_id,
+  slug,
+  title,
+  episode_number,
+  status
+)
+values (
+  '00000000-0000-0000-0000-000000000112',
+  '00000000-0000-0000-0000-000000000102',
+  'analytics-draft-episode',
+  'ตอนร่างสำหรับสถิติ',
+  1,
+  'draft'
+);
+
+insert into public.episode_ratings (episode_id, visitor_id, rating)
+values (
+  '00000000-0000-0000-0000-000000000112',
+  '00000000-0000-0000-0000-000000000202',
+  4
 );
 
 set local role anon;
@@ -62,6 +94,15 @@ select lives_ok(
 select is_empty(
   $$select id from public.reader_sessions$$,
   'anonymous readers cannot enumerate analytics sessions'
+);
+
+select is_empty(
+  $$
+    select episode_id
+    from public.episode_rating_summaries
+    where episode_id = '00000000-0000-0000-0000-000000000112'
+  $$,
+  'anonymous readers cannot see rating summaries for draft episodes'
 );
 
 select lives_ok(

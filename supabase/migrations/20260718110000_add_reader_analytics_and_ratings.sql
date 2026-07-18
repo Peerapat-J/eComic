@@ -115,11 +115,15 @@ with check (
 
 create view public.episode_rating_summaries as
 select
-  episode_id,
-  round(avg(rating)::numeric, 1) as average_rating,
+  episode_ratings.episode_id,
+  round(avg(episode_ratings.rating)::numeric, 1) as average_rating,
   count(*)::integer as rating_count
 from public.episode_ratings
-group by episode_id;
+join public.episodes on episodes.id = episode_ratings.episode_id
+join public.series on series.id = episodes.series_id
+where episodes.status = 'published'
+  and series.status = 'published'
+group by episode_ratings.episode_id;
 
 grant select on public.episode_rating_summaries to anon, authenticated;
 
