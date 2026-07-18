@@ -6,6 +6,16 @@ const repositoryName = process.env.GITHUB_REPOSITORY?.split('/')[1] ?? 'eComic';
 export default defineConfig({
   base: process.env.GITHUB_ACTIONS === 'true' ? `/${repositoryName}/` : '/',
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-supabase': ['@supabase/supabase-js'],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,
