@@ -24,6 +24,119 @@ select {
   font: inherit;
 }
 
+.access-page,
+.admin-page {
+  min-height: 100vh;
+  max-width: 76rem;
+  padding: clamp(2rem, 8vw, 6rem) clamp(1.25rem, 4vw, 4.75rem);
+  margin: 0 auto;
+}
+
+.access-page {
+  max-width: 38rem;
+}
+
+.access-page h1,
+.admin-header h1 {
+  margin: 0.5rem 0 1rem;
+  color: #f4f2ed;
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  letter-spacing: -0.07em;
+}
+
+.access-page p:not(.admin-eyebrow),
+.admin-menu p,
+.admin-account span {
+  color: #aeb2ba;
+  line-height: 1.7;
+}
+
+.admin-eyebrow {
+  margin: 0;
+  color: #52c9c0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.primary-button,
+.secondary-button,
+.admin-account button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid #52c9c0;
+  background: #52c9c0;
+  color: #0b0c0f;
+  cursor: pointer;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.secondary-button,
+.admin-account button {
+  background: transparent;
+  color: #ece9e3;
+}
+
+.admin-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid #343943;
+}
+
+.admin-account {
+  display: grid;
+  justify-items: end;
+  gap: 0.35rem;
+}
+
+.admin-account strong {
+  color: #52c9c0;
+}
+
+.admin-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  padding-top: 2rem;
+}
+
+.admin-menu article {
+  min-height: 10rem;
+  padding: 1.25rem;
+  background: #121418;
+  border: 1px solid #30353e;
+}
+
+.admin-menu h2 {
+  margin: 0;
+  color: #f4f2ed;
+  font-size: 1.25rem;
+}
+
+.admin-menu p {
+  margin-bottom: 0;
+}
+
 .catalog-page {
   min-height: 100vh;
   padding: 1.25rem clamp(1.25rem, 4vw, 4.75rem) 4rem;

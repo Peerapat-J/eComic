@@ -1,4 +1,25 @@
 export type ContentStatus = 'draft' | 'published';
+export type ProfileRole =
+  'super_admin' | 'content_admin' | 'certificate_reviewer' | 'report_viewer';
+
+export type ProfileRow = {
+  id: string;
+  role: ProfileRole | null;
+  display_name: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AuditLogRow = {
+  id: string;
+  actor_id: string | null;
+  action: 'insert' | 'update' | 'delete';
+  entity_type: string;
+  entity_id: string;
+  before_data: Record<string, unknown> | null;
+  after_data: Record<string, unknown> | null;
+  created_at: string;
+};
 
 export type SeriesRow = {
   id: string;
