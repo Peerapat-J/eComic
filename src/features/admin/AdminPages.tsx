@@ -25,8 +25,16 @@ export function RequirePermission({
 }
 
 export function LoginPage() {
-  const { signInWithGoogle, status } = useAuth();
+  const { signInWithGoogle, status, user } = useAuth();
+  const location = useLocation();
   const configured = status !== 'unconfigured';
+  const destination =
+    (location.state as { from?: { pathname?: string } } | null)?.from
+      ?.pathname ?? '/admin';
+
+  if (user) {
+    return <Navigate replace to={destination} />;
+  }
 
   return (
     <main className="access-page">
@@ -36,7 +44,7 @@ export function LoginPage() {
       <button
         className="primary-button"
         disabled={!configured}
-        onClick={() => void signInWithGoogle()}
+        onClick={() => void signInWithGoogle(destination)}
         type="button"
       >
         เข้าสู่ระบบด้วย Google
@@ -48,6 +56,7 @@ export function LoginPage() {
 
 export function AccessDeniedPage() {
   const { signOut, user } = useAuth();
+  const location = useLocation();
 
   return (
     <main className="access-page">
@@ -71,7 +80,7 @@ export function AccessDeniedPage() {
             ออกจากระบบ
           </button>
         ) : (
-          <Link className="primary-button" to="/login">
+          <Link className="primary-button" state={location.state} to="/login">
             ไปหน้าเข้าสู่ระบบ
           </Link>
         )}

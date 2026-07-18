@@ -21,6 +21,7 @@ function createAuthClient() {
 }
 
 const authClient = createAuthClient();
+const postAuthRedirectStorageKey = 'ecomic.postAuthRedirect';
 
 async function getProfile(user: User): Promise<ProfileRow | null> {
   if (!authClient) {
@@ -38,6 +39,19 @@ async function getProfile(user: User): Promise<ProfileRow | null> {
   }
 
   return data;
+}
+
+function postAuthRedirectPath() {
+  const destination = window.sessionStorage.getItem(postAuthRedirectStorageKey);
+  window.sessionStorage.removeItem(postAuthRedirectStorageKey);
+
+  if (!destination) {
+    return null;
+  }
+
+  return destination?.startsWith('/') && !destination.startsWith('//')
+    ? destination
+    : '/admin';
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -81,6 +95,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } finally {
         if (active && version === sessionVersion) {
           setStatus('ready');
+          const destination = postAuthRedirectPath();
+          if (destination) {
+            window.location.hash = destination;
+          }
         }
       }
     };
@@ -108,14 +126,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       user,
       profile,
-      async signInWithGoogle() {
+      async signInWithGoogle(redirectPath = '/admin') {
         if (!authClient) {
           throw new Error('ยังไม่ได้ตั้งค่า Supabase Auth');
         }
 
+        window.sessionStorage.setItem(
+          postAuthRedirectStorageKey,
+          redirectPath.startsWith('/') && !redirectPath.startsWith('//')
+            ? redirectPath
+            : '/admin',
+        );
+
         const { error } = await authClient.auth.signInWithOAuth({
           provider: 'google',
-          options: { redirectTo: window.location.href },
+          options: { redirectTo: new URL('/', window.location.origin).href },
         });
         if (error) {
           throw error;

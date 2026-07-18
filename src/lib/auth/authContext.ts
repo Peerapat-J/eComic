@@ -8,7 +8,7 @@ export type AuthContextValue = {
   status: AuthStatus;
   user: User | null;
   profile: ProfileRow | null;
-  signInWithGoogle(): Promise<void>;
+  signInWithGoogle(redirectPath?: string): Promise<void>;
   signOut(): Promise<void>;
 };
 

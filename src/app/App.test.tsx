@@ -73,4 +73,34 @@ describe('App', () => {
       screen.queryByRole('heading', { name: 'รายงานโครงการ' }),
     ).not.toBeInTheDocument();
   });
+
+  it('sends an authenticated administrator from login to the requested admin route', async () => {
+    render(
+      <AuthContext.Provider
+        value={{
+          ...unauthenticated,
+          user: { id: 'content-admin' } as AuthContextValue['user'],
+          profile: {
+            id: 'content-admin',
+            role: 'content_admin',
+            display_name: 'Content Admin',
+            created_at: '',
+            updated_at: '',
+          },
+        }}
+      >
+        <MemoryRouter
+          initialEntries={[
+            { pathname: '/login', state: { from: { pathname: '/admin' } } },
+          ]}
+        >
+          <App />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'ศูนย์ควบคุม' }),
+    ).toBeInTheDocument();
+  });
 });
