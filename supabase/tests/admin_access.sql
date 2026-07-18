@@ -1,5 +1,5 @@
 begin;
-select plan(10);
+select plan(12);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -87,6 +87,27 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000601
 select ok(
   public.has_admin_permission('manage_admins'),
   'super admin can manage administrators'
+);
+
+select results_eq(
+  $$
+    select actor_id::text, action, entity_type
+    from public.audit_logs
+    where entity_type = 'series'
+  $$,
+  $$values ('00000000-0000-0000-0000-000000000602'::text, 'insert'::text, 'series'::text)$$,
+  'super admin can read the content admin audit log'
+);
+
+select results_eq(
+  $$
+    update public.profiles
+    set display_name = 'Updated by Super Admin'
+    where id = '00000000-0000-0000-0000-000000000602'
+    returning display_name
+  $$,
+  $$values ('Updated by Super Admin'::text)$$,
+  'super admin can update administrator profiles'
 );
 
 select * from finish();
