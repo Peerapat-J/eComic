@@ -63,6 +63,7 @@ function createSupabaseClient(): SupabaseClient<Database> {
   return createClient<Database>(url, anonKey, {
     auth: {
       persistSession: false,
+      storageKey: 'ecomic.public-content',
     },
   });
 }

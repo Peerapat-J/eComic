@@ -138,7 +138,12 @@ export function createReaderAnalyticsRepository(): ReaderAnalyticsRepository {
   }
 
   return new SupabaseReaderAnalyticsRepository(
-    createClient<Database>(url, anonKey, { auth: { persistSession: false } }),
+    createClient<Database>(url, anonKey, {
+      auth: {
+        persistSession: false,
+        storageKey: 'ecomic.reader-analytics',
+      },
+    }),
     url,
     anonKey,
   );
