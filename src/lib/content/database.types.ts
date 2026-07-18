@@ -145,6 +145,26 @@ export type Database = {
         };
         Returns: undefined;
       };
+      save_admin_episode: {
+        Args: {
+          p_id: string;
+          p_series_id: string;
+          p_slug: string;
+          p_title: string;
+          p_description: string;
+          p_cover_image_path: string | null;
+          p_episode_number: number;
+          p_display_order: number;
+          p_status: ContentStatus;
+          p_pages: Array<{
+            id: string;
+            image_path: string;
+            alt_text: string | null;
+            page_number: number;
+          }>;
+        };
+        Returns: EpisodeRow[];
+      };
       submit_episode_rating: {
         Args: {
           p_episode_id: string;

@@ -1,5 +1,5 @@
 begin;
-select plan(15);
+select plan(18);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -54,6 +54,26 @@ select throws_ok(
   'a profile without an admin role cannot call the dashboard RPC'
 );
 
+select throws_ok(
+  $$
+    select * from public.save_admin_episode(
+      '00000000-0000-0000-0000-000000000621',
+      '00000000-0000-0000-0000-000000000611',
+      'reader-write',
+      'not allowed',
+      '',
+      null,
+      1,
+      0,
+      'draft',
+      '[{"id":"00000000-0000-0000-0000-000000000631","image_path":"reader.png","alt_text":null,"page_number":1}]'
+    )
+  $$,
+  '42501',
+  'not authorized',
+  'regular authenticated user cannot call the admin episode save RPC'
+);
+
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000602', true);
 
 select lives_ok(
@@ -69,6 +89,34 @@ select ok(
 select ok(
   not public.has_admin_permission('view_reports'),
   'content admin cannot view reports'
+);
+
+select lives_ok(
+  $$
+    select * from public.save_admin_episode(
+      '00000000-0000-0000-0000-000000000621',
+      '00000000-0000-0000-0000-000000000611',
+      'atomic-save',
+      'บันทึกแบบอะตอมมิก',
+      '',
+      'cover.png',
+      1,
+      0,
+      'draft',
+      '[{"id":"00000000-0000-0000-0000-000000000631","image_path":"first.png","alt_text":"หน้าแรก","page_number":1},{"id":"00000000-0000-0000-0000-000000000632","image_path":"second.png","alt_text":"หน้าสอง","page_number":2}]'
+    )
+  $$,
+  'content admin can save an episode and its pages atomically'
+);
+
+select is(
+  (
+    select string_agg(image_path, ',' order by page_number)
+    from public.episode_pages
+    where episode_id = '00000000-0000-0000-0000-000000000621'
+  ),
+  'first.png,second.png',
+  'atomic episode save persists every page in display order'
 );
 
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000603', true);

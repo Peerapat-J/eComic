@@ -167,118 +167,76 @@ class SupabaseAdminContentRepository implements AdminContentRepository {
     input: EpisodeSaveInput,
     onProgress: (progress: number) => void,
   ) {
-    const publishedAt =
-      input.status === 'published' ? new Date().toISOString() : null;
-    const values = {
-      series_id: input.series_id,
-      slug: input.slug,
-      title: input.title.trim(),
-      description: input.description?.trim() || null,
-      episode_number: input.episode_number,
-      display_order: input.display_order,
-      status: input.status,
-      published_at: publishedAt,
-    };
-    const response = input.id
-      ? await this.client
-          .from('episodes')
-          .update(values)
-          .eq('id', input.id)
-          .select()
-          .single()
-      : await this.client
-          .from('episodes')
-          .insert({ ...values, cover_image_path: null })
-          .select()
-          .single();
-    if (response.error)
-      throw new AdminContentRepositoryError('ไม่สามารถบันทึกตอนการ์ตูนได้', {
-        cause: response.error,
-      });
-    let episode = response.data;
-    const existingPages = input.id ? await this.listPages(input.id) : [];
+    const episodeId = input.id ?? crypto.randomUUID();
     const uploads =
       (input.coverFile ? 1 : 0) +
       input.pages.filter((page) => page.file).length;
     let completed = 0;
+    const uploadedPaths: string[] = [];
     const progress = () =>
       onProgress(uploads ? Math.round((completed / uploads) * 100) : 100);
 
     try {
+      let coverPath = input.cover_image_path;
       if (input.coverFile) {
-        const coverPath = await this.upload(
-          episode.series_id,
-          episode.id,
+        coverPath = await this.upload(
+          input.series_id,
+          episodeId,
           'cover',
           input.coverFile,
         );
+        uploadedPaths.push(coverPath);
         completed += 1;
         progress();
-        const { data, error } = await this.client
-          .from('episodes')
-          .update({ cover_image_path: coverPath })
-          .eq('id', episode.id)
-          .select()
-          .single();
-        if (error) throw error;
-        if (isStoragePath(episode.cover_image_path))
-          await this.removeFiles([episode.cover_image_path]);
-        episode = data;
       }
 
-      const pageRows: EpisodePageRow[] = [];
+      const pageRows = [];
       for (const [index, page] of input.pages.entries()) {
         let imagePath = page.imagePath;
         if (page.file) {
           imagePath = await this.upload(
-            episode.series_id,
-            episode.id,
+            input.series_id,
+            episodeId,
             'page',
             page.file,
           );
+          uploadedPaths.push(imagePath);
           completed += 1;
           progress();
         }
         pageRows.push({
           id: page.id,
-          episode_id: episode.id,
           image_path: imagePath,
           alt_text: page.altText || null,
           page_number: index + 1,
-          created_at: '',
-          updated_at: '',
         });
       }
-      const keptIds = new Set(pageRows.map((page) => page.id).filter(Boolean));
-      const removed = existingPages.filter((page) => !keptIds.has(page.id));
-      if (removed.length) {
-        const { error } = await this.client
-          .from('episode_pages')
-          .delete()
-          .in(
-            'id',
-            removed.map((page) => page.id),
-          );
-        if (error) throw error;
-        await this.removeFiles(removed.map((page) => page.image_path));
-      }
-      if (pageRows.length) {
-        const { error } = await this.client.from('episode_pages').upsert(
-          pageRows.map((page) => ({
-            id: page.id,
-            episode_id: page.episode_id,
-            image_path: page.image_path,
-            alt_text: page.alt_text,
-            page_number: page.page_number,
-          })),
-        );
-        if (error) throw error;
-      }
+
+      const { data, error } = await this.client
+        .rpc('save_admin_episode', {
+          p_id: episodeId,
+          p_series_id: input.series_id,
+          p_slug: input.slug,
+          p_title: input.title,
+          p_description: input.description ?? '',
+          p_cover_image_path: coverPath,
+          p_episode_number: input.episode_number,
+          p_display_order: input.display_order,
+          p_status: input.status,
+          p_pages: pageRows,
+        })
+        .single();
+      if (error) throw error;
       progress();
-      return episode;
+      return data;
     } catch (error) {
+      try {
+        await this.removeFiles(uploadedPaths);
+      } catch {
+        // Keep the original save error. Orphan cleanup can be retried later.
+      }
       throw new AdminContentRepositoryError(
-        'อัปโหลดภาพไม่สำเร็จ ข้อมูลที่บันทึกไว้ยังเป็น draft',
+        'บันทึกไม่สำเร็จ ข้อมูลเดิมยังไม่เปลี่ยนแปลง กรุณาลองใหม่',
         { cause: error },
       );
     }
