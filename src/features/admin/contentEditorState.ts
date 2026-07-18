@@ -13,6 +13,26 @@ export type EpisodeEditorValues = {
   pages: EditorPage[];
 };
 
+export const maxComicImageBytes = 10 * 1024 * 1024;
+
+const allowedComicImageTypes = new Set([
+  'image/avif',
+  'image/gif',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+]);
+
+export function validateComicImage(file: File) {
+  if (!allowedComicImageTypes.has(file.type)) {
+    return `${file.name}: รองรับเฉพาะไฟล์ JPG, PNG, WebP, GIF หรือ AVIF`;
+  }
+  if (file.size > maxComicImageBytes) {
+    return `${file.name}: ไฟล์ต้องมีขนาดไม่เกิน 10 MB`;
+  }
+  return null;
+}
+
 export function validateEpisode(values: EpisodeEditorValues) {
   const errors: string[] = [];
   if (!values.seriesId) errors.push('กรุณาเลือกเรื่องการ์ตูน');

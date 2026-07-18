@@ -9,6 +9,7 @@ import {
 } from './AdminContentRepository';
 import {
   reorderPages,
+  validateComicImage,
   validateEpisode,
   type EditorPage,
 } from './contentEditorState';
@@ -132,14 +133,19 @@ export function ContentManagerPage({
 
   const addPages = (files: FileList | null) => {
     if (!files) return;
-    const additions = Array.from(files)
-      .filter((file) => file.type.startsWith('image/'))
+    const selected = Array.from(files);
+    const validationErrors = selected
+      .map(validateComicImage)
+      .filter((error): error is string => Boolean(error));
+    const additions = selected
+      .filter((file) => !validateComicImage(file))
       .map((file) => ({
         id: crypto.randomUUID(),
         imagePath: URL.createObjectURL(file),
         altText: '',
         file,
       }));
+    setErrors(validationErrors);
     setEditor((current) => ({
       ...current,
       pages: [...current.pages, ...additions],
@@ -520,9 +526,14 @@ export function ContentManagerPage({
           <label className="upload-field">
             ภาพปก
             <input
-              accept="image/*"
+              accept=".jpg,.jpeg,.png,.webp,.gif,.avif"
               type="file"
-              onChange={(event) => update('coverFile', event.target.files?.[0])}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                const error = file ? validateComicImage(file) : null;
+                setErrors(error ? [error] : []);
+                if (!error) update('coverFile', file);
+              }}
             />
             {editor.coverFile?.name ?? editor.coverPath ?? 'ยังไม่มีภาพปก'}
           </label>
@@ -531,7 +542,7 @@ export function ContentManagerPage({
             <label className="primary-button">
               เพิ่มภาพ
               <input
-                accept="image/*"
+                accept=".jpg,.jpeg,.png,.webp,.gif,.avif"
                 hidden
                 multiple
                 type="file"

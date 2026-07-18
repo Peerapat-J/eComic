@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createStoragePath,
   reorderPages,
+  validateComicImage,
   validateEpisode,
 } from './contentEditorState';
 
@@ -36,5 +37,20 @@ describe('content editor state', () => {
         'file-id',
       ),
     ).toBe('series/series-1/episodes/episode-1/page-file-id.png');
+  });
+
+  it('rejects unsafe image types and files larger than 10 MB', () => {
+    expect(
+      validateComicImage(
+        new File(['<svg/>'], 'page.svg', { type: 'image/svg+xml' }),
+      ),
+    ).toContain('รองรับเฉพาะไฟล์');
+
+    const oversized = new File(['x'], 'large.png', { type: 'image/png' });
+    Object.defineProperty(oversized, 'size', { value: 10 * 1024 * 1024 + 1 });
+    expect(validateComicImage(oversized)).toContain('ไม่เกิน 10 MB');
+    expect(
+      validateComicImage(new File(['x'], 'page.webp', { type: 'image/webp' })),
+    ).toBeNull();
   });
 });
