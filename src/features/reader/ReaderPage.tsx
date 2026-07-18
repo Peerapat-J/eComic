@@ -1353,6 +1353,7 @@ function OptionRow({
           key={optionValue}
           className={optionValue === value ? 'is-active' : undefined}
           type="button"
+          aria-pressed={optionValue === value}
           onClick={() => onChange(optionValue)}
         >
           {label}

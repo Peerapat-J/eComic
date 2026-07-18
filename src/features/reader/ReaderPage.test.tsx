@@ -127,6 +127,9 @@ describe('ReaderPage', () => {
     fireEvent.click(
       within(settingsDialog).getByRole('button', { name: 'Page Layout' }),
     );
+    expect(
+      within(settingsDialog).getByRole('button', { name: 'Normal' }),
+    ).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(
       within(settingsDialog).getByRole('button', { name: 'Hidden' }),
     );
