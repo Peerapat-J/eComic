@@ -5,6 +5,7 @@ import {
   createAdminContentRepository,
   type AdminContentRepository,
   type EditableEpisode,
+  type SeriesCreateInput,
 } from './AdminContentRepository';
 import {
   reorderPages,
@@ -37,6 +38,14 @@ const blankEditor = (seriesId = ''): Editor => ({
   coverPath: null,
   pages: [],
 });
+
+const blankSeries = (): SeriesCreateInput => ({
+  title: '',
+  slug: '',
+  description: null,
+});
+
+const isSlug = (value: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 
 function fromEpisode(
   episode: EditableEpisode,
@@ -76,6 +85,8 @@ export function ContentManagerPage({
   const [progress, setProgress] = useState<number | null>(null);
   const [preview, setPreview] = useState(false);
   const [draggedPage, setDraggedPage] = useState<number | null>(null);
+  const [showSeriesForm, setShowSeriesForm] = useState(false);
+  const [newSeries, setNewSeries] = useState<SeriesCreateInput>(blankSeries);
 
   const loadEpisodes = useCallback(
     async (seriesId: string) => {
@@ -92,6 +103,7 @@ export function ContentManagerPage({
       .then(async (nextSeries) => {
         if (cancelled) return;
         setSeries(nextSeries);
+        setShowSeriesForm(nextSeries.length === 0);
         const selectedSeriesId = nextSeries[0]?.id ?? '';
         setEditor((current) =>
           current.seriesId ? current : blankEditor(selectedSeriesId),
@@ -129,6 +141,26 @@ export function ContentManagerPage({
       ...current,
       pages: [...current.pages, ...additions],
     }));
+  };
+
+  const createSeries = async () => {
+    if (!newSeries.title.trim() || !isSlug(newSeries.slug)) {
+      setMessage('ระบุชื่อเรื่องและ slug ภาษาอังกฤษตัวเล็กให้ถูกต้อง');
+      return;
+    }
+    try {
+      const saved = await contentRepository.createSeries(newSeries);
+      setSeries((current) => [...current, saved]);
+      setEditor(blankEditor(saved.id));
+      setEpisodes([]);
+      setNewSeries(blankSeries());
+      setShowSeriesForm(false);
+      setMessage('สร้างเรื่องการ์ตูนแล้ว สามารถเพิ่มตอนใหม่ได้');
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'สร้างเรื่องไม่สำเร็จ',
+      );
+    }
   };
 
   const save = async () => {
@@ -214,6 +246,7 @@ export function ContentManagerPage({
           <label>
             เรื่องการ์ตูน
             <select
+              disabled={series.length === 0}
               value={editor.seriesId}
               onChange={(event) => {
                 const seriesId = event.target.value;
@@ -221,6 +254,9 @@ export function ContentManagerPage({
                 void loadEpisodes(seriesId);
               }}
             >
+              {!series.length && (
+                <option value="">ยังไม่มีเรื่องการ์ตูน</option>
+              )}
               {series.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.title}
@@ -228,8 +264,69 @@ export function ContentManagerPage({
               ))}
             </select>
           </label>
+          {showSeriesForm ? (
+            <section
+              aria-label="สร้างเรื่องการ์ตูนใหม่"
+              className="series-editor"
+            >
+              <label>
+                ชื่อเรื่อง
+                <input
+                  value={newSeries.title}
+                  onChange={(event) =>
+                    setNewSeries((current) => ({
+                      ...current,
+                      title: event.target.value,
+                    }))
+                  }
+                />
+              </label>
+              <label>
+                Slug เรื่อง
+                <input
+                  placeholder="energy-school-mission"
+                  value={newSeries.slug}
+                  onChange={(event) =>
+                    setNewSeries((current) => ({
+                      ...current,
+                      slug: event.target.value,
+                    }))
+                  }
+                />
+              </label>
+              <label>
+                คำอธิบาย
+                <textarea
+                  rows={2}
+                  value={newSeries.description ?? ''}
+                  onChange={(event) =>
+                    setNewSeries((current) => ({
+                      ...current,
+                      description: event.target.value || null,
+                    }))
+                  }
+                />
+              </label>
+              <button
+                className="primary-button"
+                onClick={() => void createSeries()}
+                type="button"
+              >
+                สร้างเรื่องการ์ตูน
+              </button>
+            </section>
+          ) : (
+            <button
+              className="secondary-button"
+              onClick={() => setShowSeriesForm(true)}
+              type="button"
+            >
+              + สร้างเรื่องการ์ตูน
+            </button>
+          )}
           <button
             className="primary-button"
+            disabled={!editor.seriesId}
             onClick={() => {
               setEditor(blankEditor(editor.seriesId));
               setErrors([]);

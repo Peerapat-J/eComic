@@ -21,6 +21,18 @@ const repository: AdminContentRepository = {
       },
     ];
   },
+  async createSeries(input) {
+    return {
+      id: 'created-series',
+      ...input,
+      cover_image_path: null,
+      display_order: 0,
+      status: 'draft',
+      published_at: null,
+      created_at: '',
+      updated_at: '',
+    };
+  },
   async listEpisodes() {
     return [
       {
@@ -94,5 +106,48 @@ describe('ContentManagerPage', () => {
       target: { files: [file] },
     });
     expect(await screen.findByText('new-page.png')).toBeInTheDocument();
+  });
+
+  it('lets an admin create the first series without SQL', async () => {
+    const createSeries = vi.fn(async (input) => ({
+      id: 'created-series',
+      ...input,
+      cover_image_path: null,
+      display_order: 0,
+      status: 'draft' as const,
+      published_at: null,
+      created_at: '',
+      updated_at: '',
+    }));
+    const emptyRepository: AdminContentRepository = {
+      ...repository,
+      async listSeries() {
+        return [];
+      },
+      createSeries,
+    };
+
+    render(
+      <MemoryRouter>
+        <ContentManagerPage repository={emptyRepository} />
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(await screen.findByLabelText('ชื่อเรื่อง'), {
+      target: { value: 'ห้องเรียนประหยัดพลังงาน' },
+    });
+    fireEvent.change(screen.getByLabelText('Slug เรื่อง'), {
+      target: { value: 'energy-school-mission' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'สร้างเรื่องการ์ตูน' }));
+
+    expect(createSeries).toHaveBeenCalledWith({
+      title: 'ห้องเรียนประหยัดพลังงาน',
+      slug: 'energy-school-mission',
+      description: null,
+    });
+    expect(
+      await screen.findByRole('option', { name: 'ห้องเรียนประหยัดพลังงาน' }),
+    ).toBeInTheDocument();
   });
 });
