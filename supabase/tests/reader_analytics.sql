@@ -1,5 +1,5 @@
 begin;
-select plan(5);
+select plan(6);
 
 insert into public.series (id, slug, title, status, published_at)
 values (
@@ -57,6 +57,11 @@ select lives_ok(
     )
   $$,
   'anonymous reader can record an event for its session'
+);
+
+select is_empty(
+  $$select id from public.reader_sessions$$,
+  'anonymous readers cannot enumerate analytics sessions'
 );
 
 select lives_ok(

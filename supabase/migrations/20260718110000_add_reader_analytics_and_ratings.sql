@@ -61,6 +61,27 @@ alter table public.reader_sessions enable row level security;
 alter table public.reading_events enable row level security;
 alter table public.episode_ratings enable row level security;
 
+create function public.is_published_reader_session(p_session_id uuid)
+returns boolean
+language sql
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.reader_sessions
+    join public.episodes on episodes.id = reader_sessions.episode_id
+    join public.series on series.id = episodes.series_id
+    where reader_sessions.id = p_session_id
+      and episodes.status = 'published'
+      and series.status = 'published'
+  );
+$$;
+
+revoke execute on function public.is_published_reader_session(uuid) from public;
+grant execute on function public.is_published_reader_session(uuid)
+  to anon, authenticated;
+
 create policy "Anonymous visitors can create reader sessions"
 on public.reader_sessions
 for insert
@@ -89,15 +110,7 @@ on public.reading_events
 for insert
 to anon, authenticated
 with check (
-  exists (
-    select 1
-    from public.reader_sessions
-    join public.episodes on episodes.id = reader_sessions.episode_id
-    join public.series on series.id = episodes.series_id
-    where reader_sessions.id = reading_events.session_id
-      and episodes.status = 'published'
-      and series.status = 'published'
-  )
+  public.is_published_reader_session(session_id)
 );
 
 create view public.episode_rating_summaries as
