@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import type { ContentRepository } from '../../lib/content/contentRepository';
 import { CatalogPage } from './CatalogPage';
@@ -47,7 +48,11 @@ const repository: ContentRepository = {
 
 describe('CatalogPage', () => {
   it('presents a single published series and all of its episodes', async () => {
-    render(<CatalogPage repository={repository} />);
+    render(
+      <MemoryRouter>
+        <CatalogPage repository={repository} />
+      </MemoryRouter>,
+    );
 
     expect(
       await screen.findByRole('heading', { name: 'ห้องเรียนประหยัดพลังงาน' }),
@@ -66,14 +71,16 @@ describe('CatalogPage', () => {
 
   it('renders an empty state when no published series exists', async () => {
     render(
-      <CatalogPage
-        repository={{
-          ...repository,
-          async listPublishedSeries() {
-            return [];
-          },
-        }}
-      />,
+      <MemoryRouter>
+        <CatalogPage
+          repository={{
+            ...repository,
+            async listPublishedSeries() {
+              return [];
+            },
+          }}
+        />
+      </MemoryRouter>,
     );
 
     expect(

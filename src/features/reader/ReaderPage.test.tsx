@@ -1,0 +1,202 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import type { ContentRepository } from '../../lib/content/contentRepository';
+import { ReaderPage } from './ReaderPage';
+
+const repository: ContentRepository = {
+  async listPublishedSeries() {
+    return [
+      {
+        id: 'energy-school-mission',
+        slug: 'energy-school-mission',
+        title: 'ห้องเรียนประหยัดพลังงาน',
+        description: null,
+        cover_image_path: null,
+        display_order: 1,
+      },
+    ];
+  },
+  async listPublishedEpisodes() {
+    return [
+      {
+        id: 'air-28',
+        series_id: 'energy-school-mission',
+        slug: 'why-is-the-air-conditioner-still-28',
+        title: 'ทำไมแอร์ยังขึ้น 28°C!?',
+        description: null,
+        cover_image_path: null,
+        episode_number: 1,
+        display_order: 1,
+      },
+    ];
+  },
+  async listPublishedEpisodePages() {
+    return [
+      {
+        id: 'page-1',
+        episode_id: 'air-28',
+        image_path: '/page-1.png',
+        alt_text: 'หน้าหนึ่ง',
+        page_number: 1,
+      },
+      {
+        id: 'page-2',
+        episode_id: 'air-28',
+        image_path: '/page-2.png',
+        alt_text: 'หน้าสอง',
+        page_number: 2,
+      },
+    ];
+  },
+};
+
+const multiEpisodeRepository: ContentRepository = {
+  ...repository,
+  async listPublishedEpisodes() {
+    return [
+      {
+        id: 'air-28',
+        series_id: 'energy-school-mission',
+        slug: 'why-is-the-air-conditioner-still-28',
+        title: 'ทำไมแอร์ยังขึ้น 28°C!?',
+        description: null,
+        cover_image_path: null,
+        episode_number: 1,
+        display_order: 1,
+      },
+      {
+        id: 'close-air-correctly',
+        series_id: 'energy-school-mission',
+        slug: 'close-air-correctly',
+        title: 'ปิดแอร์ให้ถูกลำดับ',
+        description: null,
+        cover_image_path: null,
+        episode_number: 2,
+        display_order: 2,
+      },
+    ];
+  },
+};
+
+describe('ReaderPage', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('keeps the current page while changing modes', async () => {
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/series/energy-school-mission/episodes/why-is-the-air-conditioner-still-28',
+        ]}
+      >
+        <Routes>
+          <Route
+            path="/series/:seriesSlug/episodes/:episodeSlug"
+            element={<ReaderPage repository={repository} />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: 'Chapter 1' });
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuenow',
+      '1',
+    );
+    expect(
+      screen.getByRole('link', { name: 'ห้องเรียนประหยัดพลังงาน' }),
+    ).toHaveAttribute('href', '/');
+    fireEvent.click(screen.getByRole('button', { name: 'หน้าถัดไป' }));
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('2');
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuenow',
+      '2',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Page' }));
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('2');
+    fireEvent.click(screen.getByRole('option', { name: '1' }));
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close reader panel' }));
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Open reader panel' }));
+    expect(screen.getByRole('complementary')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reader Settings' }));
+    const settingsDialog = screen.getByRole('dialog', {
+      name: 'Reader Settings',
+    });
+    expect(settingsDialog).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe('hidden');
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
+    fireEvent.click(
+      within(settingsDialog).getByRole('button', { name: 'Theme' }),
+    );
+    fireEvent.click(
+      within(settingsDialog).getByRole('radio', { name: 'GitHub Dark' }),
+    );
+    const reader = screen.getByRole('main');
+    expect(reader).toHaveAttribute('data-reader-theme', 'github-dark');
+    expect(reader.style.getPropertyValue('--reader-bg')).toBe('#0D1117');
+    expect(
+      within(settingsDialog).queryByRole('textbox', {
+        name: 'Reader background hex',
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(settingsDialog).queryByRole('button', { name: 'Reset Theme' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
+    fireEvent.click(
+      within(settingsDialog).getByRole('button', { name: 'Page Layout' }),
+    );
+    expect(
+      within(settingsDialog).getByRole('button', { name: 'Normal' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(
+      within(settingsDialog).getByRole('button', { name: 'Hidden' }),
+    );
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    fireEvent.click(
+      within(settingsDialog).getByRole('button', { name: 'Right To Left' }),
+    );
+    fireEvent.click(
+      within(settingsDialog).getByRole('button', {
+        name: 'Close reader settings',
+      }),
+    );
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('2');
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
+  });
+
+  it('navigates between published chapters', async () => {
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/series/energy-school-mission/episodes/why-is-the-air-conditioner-still-28',
+        ]}
+      >
+        <Routes>
+          <Route
+            path="/series/:seriesSlug/episodes/:episodeSlug"
+            element={<ReaderPage repository={multiEpisodeRepository} />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: 'Chapter 1' });
+    expect(screen.getByRole('button', { name: 'ตอนก่อนหน้า' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'ตอนถัดไป' }));
+    await screen.findByRole('heading', { name: 'Chapter 2' });
+    expect(screen.getByRole('button', { name: 'ตอนก่อนหน้า' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'ตอนถัดไป' })).toBeDisabled();
+  });
+});

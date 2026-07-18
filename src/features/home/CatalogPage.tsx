@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { ContentRepository } from '../../lib/content/contentRepository';
 import type { ComicEpisode, ComicSeries } from '../../lib/content/types';
 import { getHomeContentRepository } from './contentSource';
+import { episodePath } from '../reader/readerState';
 
 type CatalogState =
   | { status: 'loading' }
@@ -131,7 +133,11 @@ function SeriesLaunch({
         {episodes.length ? (
           <div className="episode-list">
             {episodes.map((episode) => (
-              <EpisodeCard key={episode.id} episode={episode} />
+              <EpisodeCard
+                key={episode.id}
+                episode={episode}
+                seriesSlug={series.slug}
+              />
             ))}
           </div>
         ) : (
@@ -145,9 +151,15 @@ function SeriesLaunch({
   );
 }
 
-function EpisodeCard({ episode }: { episode: ComicEpisode }) {
+function EpisodeCard({
+  episode,
+  seriesSlug,
+}: {
+  episode: ComicEpisode;
+  seriesSlug: string;
+}) {
   return (
-    <article className="episode-card">
+    <Link className="episode-card" to={episodePath(seriesSlug, episode.slug)}>
       <span
         className="episode-number"
         aria-label={`ตอนที่ ${episode.episode_number}`}
@@ -163,7 +175,7 @@ function EpisodeCard({ episode }: { episode: ComicEpisode }) {
         <span>3–5 หน้า</span>
         <span className="published-mark">เผยแพร่แล้ว</span>
       </div>
-    </article>
+    </Link>
   );
 }
 

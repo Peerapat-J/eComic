@@ -38,3 +38,20 @@ No actionable P0, P1, or P2 visual findings at the inspected desktop state.
 2. The cover crop was tightened to prioritise the artwork and remove most surrounding viewer chrome. The revised desktop capture was reviewed.
 
 final result: passed
+
+## Reader theme selection — 2026-07-18
+
+### Comparison target
+
+- User direction: retain the theme cards but remove the custom color editor to keep reader settings focused.
+- Implementation: `http://127.0.0.1:5174/#/series/energy-school-mission/episodes/why-is-the-air-conditioner-still-28`, Reader Settings → Theme. Verified in the local browser at desktop size.
+
+### Result
+
+- Theme cards remain the only theme control and continue to use the single settings-content scrollbar.
+- Selecting a card applies that preset immediately and persists the selected theme.
+- No custom color picker, HEX editor, or reset action remains in the reader settings.
+
+### Findings
+
+No actionable P0, P1, or P2 visual findings at the inspected desktop state.

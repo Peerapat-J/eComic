@@ -11,6 +11,7 @@ import {
 import type { ComicEpisode, ComicEpisodePage, ComicSeries } from './types';
 
 const publishedStatus = 'published';
+const defaultContentBucket = 'comic-pages';
 
 export class ContentRepositoryError extends Error {
   constructor(message: string, options?: ErrorOptions) {
@@ -30,6 +31,12 @@ export function isSupabaseConfigured() {
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
   return Boolean(url && anonKey);
+}
+
+function contentBucketName() {
+  return (
+    import.meta.env.VITE_SUPABASE_CONTENT_BUCKET?.trim() || defaultContentBucket
+  );
 }
 
 function readConfiguration() {
@@ -118,7 +125,33 @@ class SupabaseContentRepository implements ContentRepository {
       });
     }
 
-    return orderEpisodePages(data.map(mapEpisodePage));
+    return orderEpisodePages(
+      data.map((row) => {
+        const page = mapEpisodePage(row);
+
+        return {
+          ...page,
+          image_path: this.resolvePageImagePath(page.image_path),
+        };
+      }),
+    );
+  }
+
+  private resolvePageImagePath(imagePath: string) {
+    try {
+      const { protocol } = new URL(imagePath);
+      if (protocol === 'http:' || protocol === 'https:') {
+        return imagePath;
+      }
+    } catch {
+      // Storage keys are resolved with the configured public bucket below.
+    }
+
+    const { data } = this.client.storage
+      .from(contentBucketName())
+      .getPublicUrl(imagePath);
+
+    return data.publicUrl;
   }
 
   private async findPublishedSeries(
