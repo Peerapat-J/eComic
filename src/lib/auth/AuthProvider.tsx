@@ -1,6 +1,6 @@
 import type { Session, User } from '@supabase/supabase-js';
 import { createClient } from '@supabase/supabase-js';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { Database } from '../content/database.types';
 import type { ProfileRow } from '../content/types';
 import {
@@ -60,6 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<ProfileRow | null>(null);
+  const resolvedProfileUserId = useRef<string | null>(null);
 
   useEffect(() => {
     if (!authClient) {
@@ -76,20 +77,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       setUser(nextUser);
-      setProfile(null);
       if (!nextUser) {
+        resolvedProfileUserId.current = null;
+        setProfile(null);
         setStatus('ready');
         return;
       }
+
+      if (resolvedProfileUserId.current === nextUser.id) {
+        return;
+      }
+
+      setProfile(null);
       setStatus('loading');
 
       try {
         const nextProfile = await getProfile(nextUser);
         if (active && version === sessionVersion) {
+          resolvedProfileUserId.current = nextUser.id;
           setProfile(nextProfile);
         }
       } catch {
         if (active && version === sessionVersion) {
+          resolvedProfileUserId.current = nextUser.id;
           setProfile(null);
         }
       } finally {
