@@ -18,6 +18,7 @@ import {
   ChevronRight,
   FileHeart,
   FileText,
+  ImageOff,
   Maximize,
   Minimize,
   Menu,
@@ -27,6 +28,7 @@ import {
   PanelTop,
   Plus,
   RectangleEllipsis,
+  RotateCcw,
   Settings,
   Square,
   SquareSplitHorizontal,
@@ -1310,8 +1312,30 @@ function ComicPageImage({
   page: ComicEpisodePage | undefined;
   lazy?: boolean;
 }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [page?.image_path]);
+
   if (!page) {
     return null;
+  }
+
+  if (failed) {
+    return (
+      <figure
+        aria-label={`โหลดภาพหน้าที่ ${page.page_number} ไม่สำเร็จ`}
+        className="comic-page comic-page--error"
+        role="alert"
+      >
+        <ImageOff aria-hidden="true" />
+        <strong>โหลดภาพหน้าที่ {page.page_number} ไม่สำเร็จ</strong>
+        <button type="button" onClick={() => setFailed(false)}>
+          <RotateCcw aria-hidden="true" /> ลองโหลดอีกครั้ง
+        </button>
+      </figure>
+    );
   }
 
   return (
@@ -1321,6 +1345,7 @@ function ComicPageImage({
         alt={page.alt_text ?? `หน้าการ์ตูน ${page.page_number}`}
         loading={lazy ? 'lazy' : 'eager'}
         decoding="async"
+        onError={() => setFailed(true)}
       />
     </figure>
   );

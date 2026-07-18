@@ -156,6 +156,12 @@ describe('ReaderPage', () => {
     ).toHaveStyle('--reader-zoom: 1.1');
     fireEvent.click(screen.getByRole('button', { name: 'Enter fullscreen' }));
     expect(requestFullscreen).toHaveBeenCalledOnce();
+    fireEvent.error(screen.getByRole('img', { name: 'หน้าหนึ่ง' }));
+    expect(
+      screen.getByRole('alert', { name: /โหลดภาพหน้าที่ 1 ไม่สำเร็จ/ }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /ลองโหลดอีกครั้ง/ }));
+    expect(screen.getByRole('img', { name: 'หน้าหนึ่ง' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Rate 4 stars' }));
     expect(
       screen.getByRole('button', { name: 'Rate 4 stars' }),

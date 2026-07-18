@@ -1724,6 +1724,42 @@ select {
   object-fit: contain;
 }
 
+.comic-page--error {
+  display: grid;
+  min-width: min(28rem, 90vw);
+  min-height: min(38rem, 80vh);
+  gap: 0.75rem;
+  align-content: center;
+  justify-items: center;
+  padding: 1.5rem;
+  color: var(--reader-text);
+  background: var(--reader-panel);
+  border: 1px solid var(--reader-border);
+  text-align: center;
+}
+
+.comic-page--error > svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--reader-accent);
+}
+
+.comic-page--error button {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.55rem 0.75rem;
+  color: var(--reader-text);
+  background: var(--reader-control);
+  border: 1px solid var(--reader-border);
+  cursor: pointer;
+}
+
+.comic-page--error button svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
 .reader-page[data-reader-fit='no-limit'] .comic-page {
   max-width: none;
 }
