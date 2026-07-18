@@ -73,6 +73,18 @@ function isStoragePath(path: string | null) {
   return Boolean(path && !/^https?:\/\//.test(path));
 }
 
+export function getStaleStoragePaths(
+  existing: (string | null)[],
+  retained: (string | null)[],
+) {
+  const retainedPaths = new Set(retained.filter(isStoragePath));
+  return existing
+    .filter(isStoragePath)
+    .filter((path): path is string =>
+      Boolean(path && !retainedPaths.has(path)),
+    );
+}
+
 export function createAdminContentRepository(
   client: SupabaseClient<Database> = authenticatedClient(),
 ): AdminContentRepository {
@@ -168,6 +180,7 @@ class SupabaseAdminContentRepository implements AdminContentRepository {
     onProgress: (progress: number) => void,
   ) {
     const episodeId = input.id ?? crypto.randomUUID();
+    const existingPages = input.id ? await this.listPages(input.id) : [];
     const uploads =
       (input.coverFile ? 1 : 0) +
       input.pages.filter((page) => page.file).length;
@@ -228,6 +241,16 @@ class SupabaseAdminContentRepository implements AdminContentRepository {
         .single();
       if (error) throw error;
       progress();
+
+      await this.tryRemoveFiles(
+        getStaleStoragePaths(
+          [
+            input.cover_image_path,
+            ...existingPages.map((page) => page.image_path),
+          ],
+          [coverPath, ...pageRows.map((page) => page.image_path)],
+        ),
+      );
       return data;
     } catch (error) {
       try {
@@ -244,12 +267,6 @@ class SupabaseAdminContentRepository implements AdminContentRepository {
 
   async deleteEpisode(episode: EditableEpisode) {
     const pages = await this.listPages(episode.id);
-    await this.removeFiles(
-      [
-        episode.cover_image_path,
-        ...pages.map((page) => page.image_path),
-      ].filter(isStoragePath),
-    );
     const { error } = await this.client
       .from('episodes')
       .delete()
@@ -258,6 +275,10 @@ class SupabaseAdminContentRepository implements AdminContentRepository {
       throw new AdminContentRepositoryError('ไม่สามารถลบตอนการ์ตูนได้', {
         cause: error,
       });
+    await this.tryRemoveFiles([
+      episode.cover_image_path,
+      ...pages.map((page) => page.image_path),
+    ]);
   }
 
   private async upload(
@@ -284,5 +305,13 @@ class SupabaseAdminContentRepository implements AdminContentRepository {
       .from(bucketName())
       .remove(stored);
     if (error) throw error;
+  }
+
+  private async tryRemoveFiles(paths: (string | null)[]) {
+    try {
+      await this.removeFiles(paths);
+    } catch {
+      // The database is the source of truth. Unreferenced files can be retried.
+    }
   }
 }
