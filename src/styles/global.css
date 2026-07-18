@@ -1213,4 +1213,40 @@ select {
   .comic-page img {
     max-height: calc(100vh - 5rem);
   }
+
+  .reader-settings-backdrop {
+    padding: 0.5rem;
+  }
+
+  .reader-settings-dialog {
+    width: 100%;
+    max-height: calc(100vh - 1rem);
+  }
+
+  .reader-settings-dialog-body {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .reader-settings-tabs {
+    display: flex;
+    gap: 0.35rem;
+    padding: 0.55rem 0.7rem;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--reader-border);
+  }
+
+  .reader-settings-tabs button {
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .reader-settings-content {
+    padding: 0.85rem;
+  }
+
+  .reader-theme-picker {
+    grid-template-columns: 1fr;
+  }
 }
