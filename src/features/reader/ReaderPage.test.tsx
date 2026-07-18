@@ -80,6 +80,8 @@ describe('ReaderPage', () => {
     expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('2');
 
     fireEvent.click(screen.getByRole('button', { name: 'Page' }));
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('2');
     fireEvent.click(screen.getByRole('option', { name: '1' }));
     expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
 
@@ -94,6 +96,8 @@ describe('ReaderPage', () => {
     });
     expect(settingsDialog).toBeInTheDocument();
     expect(document.body.style.overflow).toBe('hidden');
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
     fireEvent.click(
       within(settingsDialog).getByRole('button', { name: 'Theme' }),
     );

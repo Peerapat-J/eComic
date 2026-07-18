@@ -639,6 +639,10 @@ function Reader({
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      if (isSettingsDialogOpen || openReaderMenu !== null) {
+        return;
+      }
+
       if (event.key === 'ArrowRight') {
         setPageIndex((current) => clampPageIndex(current + 1, pageCount));
       }
@@ -649,17 +653,26 @@ function Reader({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [pageCount]);
+  }, [isSettingsDialogOpen, openReaderMenu, pageCount]);
 
   const movePage = (offset: number) => {
     setPageIndex((current) => clampPageIndex(current + offset, pageCount));
   };
 
   const onTouchStart = (event: TouchEvent<HTMLElement>) => {
+    if (isSettingsDialogOpen || openReaderMenu !== null) {
+      return;
+    }
+
     touchStartX.current = event.changedTouches[0]?.clientX ?? null;
   };
 
   const onTouchEnd = (event: TouchEvent<HTMLElement>) => {
+    if (isSettingsDialogOpen || openReaderMenu !== null) {
+      touchStartX.current = null;
+      return;
+    }
+
     const startX = touchStartX.current;
     const endX = event.changedTouches[0]?.clientX;
     touchStartX.current = null;
