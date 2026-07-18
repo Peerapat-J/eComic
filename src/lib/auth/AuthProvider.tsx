@@ -53,7 +53,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     let active = true;
+    let sessionVersion = 0;
     const applySession = async (session: Session | null) => {
+      const version = ++sessionVersion;
       const nextUser = session?.user ?? null;
       if (!active) {
         return;
@@ -65,18 +67,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStatus('ready');
         return;
       }
+      setStatus('loading');
 
       try {
         const nextProfile = await getProfile(nextUser);
-        if (active) {
+        if (active && version === sessionVersion) {
           setProfile(nextProfile);
         }
       } catch {
-        if (active) {
+        if (active && version === sessionVersion) {
           setProfile(null);
         }
       } finally {
-        if (active) {
+        if (active && version === sessionVersion) {
           setStatus('ready');
         }
       }
@@ -87,12 +90,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(({ data }) => applySession(data.session));
     const { data: subscription } = authClient.auth.onAuthStateChange(
       (_event, session) => {
-        void applySession(session);
+        window.setTimeout(() => {
+          void applySession(session);
+        }, 0);
       },
     );
 
     return () => {
       active = false;
+      sessionVersion += 1;
       subscription.subscription.unsubscribe();
     };
   }, []);
