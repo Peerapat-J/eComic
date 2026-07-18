@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -581,6 +582,17 @@ function Reader({
   });
   const pageCount = pages.length;
   const currentPage = pages[pageIndex];
+  const pageOffsetForDirection = useCallback(
+    (offset: number) =>
+      readingDirection === 'right-to-left' ? -offset : offset,
+    [readingDirection],
+  );
+  const slidePages =
+    readingDirection === 'right-to-left' ? [...pages].reverse() : pages;
+  const slidePosition =
+    readingDirection === 'right-to-left'
+      ? pageCount - pageIndex - 1
+      : pageIndex;
 
   useEffect(() => {
     setPageIndex((current) => clampPageIndex(current, pageCount));
@@ -631,11 +643,11 @@ function Reader({
 
     if (typeof slideRef.current.scrollTo === 'function') {
       slideRef.current.scrollTo({
-        left: pageIndex * slideRef.current.clientWidth,
+        left: slidePosition * slideRef.current.clientWidth,
         behavior: 'auto',
       });
     }
-  }, [mode, pageIndex]);
+  }, [mode, slidePosition]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -644,19 +656,25 @@ function Reader({
       }
 
       if (event.key === 'ArrowRight') {
-        setPageIndex((current) => clampPageIndex(current + 1, pageCount));
+        setPageIndex((current) =>
+          clampPageIndex(current + pageOffsetForDirection(1), pageCount),
+        );
       }
       if (event.key === 'ArrowLeft') {
-        setPageIndex((current) => clampPageIndex(current - 1, pageCount));
+        setPageIndex((current) =>
+          clampPageIndex(current + pageOffsetForDirection(-1), pageCount),
+        );
       }
     }
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isSettingsDialogOpen, openReaderMenu, pageCount]);
+  }, [isSettingsDialogOpen, openReaderMenu, pageCount, pageOffsetForDirection]);
 
   const movePage = (offset: number) => {
-    setPageIndex((current) => clampPageIndex(current + offset, pageCount));
+    setPageIndex((current) =>
+      clampPageIndex(current + pageOffsetForDirection(offset), pageCount),
+    );
   };
 
   const onTouchStart = (event: TouchEvent<HTMLElement>) => {
@@ -769,20 +787,25 @@ function Reader({
               onScroll={(event) => {
                 const width = event.currentTarget.clientWidth;
                 if (width) {
+                  const nextSlidePosition = Math.round(
+                    event.currentTarget.scrollLeft / width,
+                  );
                   setPageIndex(
                     clampPageIndex(
-                      Math.round(event.currentTarget.scrollLeft / width),
+                      readingDirection === 'right-to-left'
+                        ? pageCount - nextSlidePosition - 1
+                        : nextSlidePosition,
                       pageCount,
                     ),
                   );
                 }
               }}
             >
-              {pages.map((page) => (
+              {slidePages.map((page) => (
                 <div className="reader-slide-page" key={page.id}>
                   <ComicPageImage
                     page={page}
-                    lazy={Math.abs(page.page_number - (pageIndex + 1)) > 1}
+                    lazy={Math.abs(page.page_number - currentPage.page_number) > 1}
                   />
                 </div>
               ))}
@@ -851,7 +874,11 @@ function Reader({
                   type="button"
                   aria-label="หน้าก่อนหน้า"
                   onClick={() => movePage(-1)}
-                  disabled={pageIndex === 0 || mode === 'scroll'}
+                  disabled={
+                    mode === 'scroll' ||
+                    pageIndex + pageOffsetForDirection(-1) < 0 ||
+                    pageIndex + pageOffsetForDirection(-1) >= pageCount
+                  }
                 >
                   <ChevronLeft aria-hidden="true" />
                 </button>
@@ -890,7 +917,11 @@ function Reader({
                   type="button"
                   aria-label="หน้าถัดไป"
                   onClick={() => movePage(1)}
-                  disabled={pageIndex === pageCount - 1 || mode === 'scroll'}
+                  disabled={
+                    mode === 'scroll' ||
+                    pageIndex + pageOffsetForDirection(1) < 0 ||
+                    pageIndex + pageOffsetForDirection(1) >= pageCount
+                  }
                 >
                   <ChevronRight aria-hidden="true" />
                 </button>

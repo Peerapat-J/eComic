@@ -116,5 +116,20 @@ describe('ReaderPage', () => {
       within(settingsDialog).queryByRole('button', { name: 'Reset Theme' }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
+    fireEvent.click(
+      within(settingsDialog).getByRole('button', { name: 'Page Layout' }),
+    );
+    fireEvent.click(
+      within(settingsDialog).getByRole('button', { name: 'Right To Left' }),
+    );
+    fireEvent.click(
+      within(settingsDialog).getByRole('button', {
+        name: 'Close reader settings',
+      }),
+    );
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('2');
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
   });
 });
