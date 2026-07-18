@@ -19,14 +19,13 @@ import {
   FileHeart,
   FileText,
   Maximize,
+  Minimize,
   Menu,
-  MessagesSquare,
   Minus,
   MoveHorizontal,
   MoveVertical,
   PanelTop,
-  Pin,
-  PinOff,
+  Plus,
   RectangleEllipsis,
   Settings,
   Square,
@@ -585,6 +584,7 @@ function Reader({
   analyticsRepository: ReaderAnalyticsRepository;
 }) {
   const navigate = useNavigate();
+  const readerRootRef = useRef<HTMLElement>(null);
   const slideRef = useRef<HTMLDivElement>(null);
   const scrollPageRefs = useRef<Array<HTMLDivElement | null>>([]);
   const touchStartX = useRef<number | null>(null);
@@ -592,7 +592,7 @@ function Reader({
   const [zoom, setZoom] = useState(100);
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const [isPanelOpen, setIsPanelOpen] = useState(true);
-  const [isPinActive, setIsPinActive] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [isSettingsDialogOpen, setIsSettingsDialogOpen] = useState(false);
   const [settingsTab, setSettingsTab] =
     useState<ReaderSettingsTab>('page-layout');
@@ -643,6 +643,15 @@ function Reader({
   useEffect(() => {
     window.localStorage.setItem(themeStorageKey, theme);
   }, [theme]);
+
+  useEffect(() => {
+    const updateFullscreenState = () => {
+      setIsFullscreen(document.fullscreenElement === readerRootRef.current);
+    };
+    document.addEventListener('fullscreenchange', updateFullscreenState);
+    return () =>
+      document.removeEventListener('fullscreenchange', updateFullscreenState);
+  }, []);
 
   useEffect(() => {
     if (!isSettingsDialogOpen) {
@@ -795,7 +804,18 @@ function Reader({
   const layoutClassName = isPanelOpen
     ? 'reader-layout'
     : 'reader-layout reader-layout--panel-closed';
-  const PinToggleIcon = isPinActive ? Pin : PinOff;
+  const fullscreenAvailable = 'requestFullscreen' in document.documentElement;
+  const toggleFullscreen = async () => {
+    if (!readerRootRef.current || !fullscreenAvailable) return;
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await readerRootRef.current.requestFullscreen();
+    }
+  };
+  const changeZoom = (offset: number) => {
+    setZoom((current) => Math.min(200, Math.max(50, current + offset)));
+  };
   const cycleDisplayStyle = () => {
     setMode((current) =>
       current === 'page'
@@ -881,6 +901,7 @@ function Reader({
 
   return (
     <main
+      ref={readerRootRef}
       className={readerClassName}
       data-reader-theme={theme}
       data-reader-fit={fit}
@@ -996,16 +1017,6 @@ function Reader({
                   <span>Chapter {episode.episode_number}</span>
                 </h1>
               </div>
-              <button
-                className="reader-icon-button reader-pin-button"
-                type="button"
-                aria-label="Pin reader panel"
-                aria-pressed={isPinActive}
-                title={isPinActive ? 'Unpin reader panel' : 'Pin reader panel'}
-                onClick={() => setIsPinActive((current) => !current)}
-              >
-                <PinToggleIcon className="reader-pin-icon" aria-hidden="true" />
-              </button>
             </header>
 
             <section className="reader-panel-section reader-navigation-section">
@@ -1113,15 +1124,6 @@ function Reader({
                   <ChevronRight aria-hidden="true" />
                 </button>
               </div>
-              <button className="reader-report-button" type="button">
-                Report Chapter
-              </button>
-            </section>
-
-            <section className="reader-panel-section reader-comments-section">
-              <button className="reader-comments-button" type="button">
-                <MessagesSquare aria-hidden="true" /> <span>0 comments</span>
-              </button>
             </section>
 
             <section className="reader-panel-section reader-rating-section">
@@ -1173,19 +1175,14 @@ function Reader({
                 <displayControl.Icon aria-hidden="true" />
                 <span>{displayControl.label}</span>
               </button>
-              <div className="reader-setting-split">
-                <button
-                  className="reader-setting-row"
-                  type="button"
-                  onClick={cycleFit}
-                >
-                  <fitControl.Icon aria-hidden="true" />
-                  <span>{fitControl.label}</span>
-                </button>
-                <button type="button" aria-label="Fit options">
-                  <Settings aria-hidden="true" />
-                </button>
-              </div>
+              <button
+                className="reader-setting-row"
+                type="button"
+                onClick={cycleFit}
+              >
+                <fitControl.Icon aria-hidden="true" />
+                <span>{fitControl.label}</span>
+              </button>
               <button
                 className="reader-setting-row"
                 type="button"
@@ -1202,19 +1199,61 @@ function Reader({
                 <headerControl.Icon aria-hidden="true" />
                 <span>{headerControl.label}</span>
               </button>
-              <div className="reader-setting-split">
+              <button
+                className="reader-setting-row"
+                type="button"
+                onClick={cycleProgressStyle}
+              >
+                <progressControl.Icon aria-hidden="true" />
+                <span>{progressControl.label}</span>
+              </button>
+              <div
+                className="reader-zoom-control"
+                role="group"
+                aria-label="Zoom"
+              >
+                <button
+                  type="button"
+                  aria-label="Zoom out"
+                  disabled={zoom === 50}
+                  onClick={() => changeZoom(-10)}
+                >
+                  <Minus aria-hidden="true" />
+                </button>
+                <button
+                  className="reader-zoom-value"
+                  type="button"
+                  aria-label="Reset zoom"
+                  onClick={() => setZoom(100)}
+                >
+                  {zoom}%
+                </button>
+                <button
+                  type="button"
+                  aria-label="Zoom in"
+                  disabled={zoom === 200}
+                  onClick={() => changeZoom(10)}
+                >
+                  <Plus aria-hidden="true" />
+                </button>
+              </div>
+              {fullscreenAvailable && (
                 <button
                   className="reader-setting-row"
                   type="button"
-                  onClick={cycleProgressStyle}
+                  aria-label={
+                    isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'
+                  }
+                  onClick={() => void toggleFullscreen()}
                 >
-                  <progressControl.Icon aria-hidden="true" />
-                  <span>{progressControl.label}</span>
+                  {isFullscreen ? (
+                    <Minimize aria-hidden="true" />
+                  ) : (
+                    <Maximize aria-hidden="true" />
+                  )}
+                  <span>{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
                 </button>
-                <button type="button" aria-label="Progress options">
-                  <Settings aria-hidden="true" />
-                </button>
-              </div>
+              )}
               <button
                 className="reader-setting-row"
                 type="button"

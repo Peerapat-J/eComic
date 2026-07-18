@@ -5,7 +5,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { ContentRepository } from '../../lib/content/contentRepository';
 import { ReaderPage } from './ReaderPage';
@@ -22,6 +22,7 @@ const analyticsRepository: ReaderAnalyticsRepository = {
     ratingSummary = { averageRating: rating, ratingCount: 1 };
   },
 };
+const requestFullscreen = vi.fn(async () => undefined);
 
 const repository: ContentRepository = {
   async listPublishedSeries() {
@@ -102,6 +103,19 @@ describe('ReaderPage', () => {
   beforeEach(() => {
     window.localStorage.clear();
     ratingSummary = { averageRating: 0, ratingCount: 0 };
+    requestFullscreen.mockClear();
+    Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', {
+      configurable: true,
+      value: requestFullscreen,
+    });
+    Object.defineProperty(document, 'exitFullscreen', {
+      configurable: true,
+      value: vi.fn(async () => undefined),
+    });
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      value: null,
+    });
   });
 
   it('keeps the current page while changing modes', async () => {
@@ -133,6 +147,15 @@ describe('ReaderPage', () => {
     expect(
       screen.getByRole('link', { name: 'ห้องเรียนประหยัดพลังงาน' }),
     ).toHaveAttribute('href', '/');
+    expect(
+      screen.queryByRole('button', { name: 'Report Chapter' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    expect(
+      screen.getByRole('img', { name: 'หน้าหนึ่ง' }).closest('.reader-stage'),
+    ).toHaveStyle('--reader-zoom: 1.1');
+    fireEvent.click(screen.getByRole('button', { name: 'Enter fullscreen' }));
+    expect(requestFullscreen).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'Rate 4 stars' }));
     expect(
       screen.getByRole('button', { name: 'Rate 4 stars' }),
