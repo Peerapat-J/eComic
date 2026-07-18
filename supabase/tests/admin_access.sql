@@ -1,0 +1,93 @@
+begin;
+select plan(10);
+
+insert into auth.users (id, email, raw_user_meta_data)
+values
+  ('00000000-0000-0000-0000-000000000601', 'super@example.com', '{"full_name":"Super"}'),
+  ('00000000-0000-0000-0000-000000000602', 'content@example.com', '{"full_name":"Content"}'),
+  ('00000000-0000-0000-0000-000000000603', 'reviewer@example.com', '{"full_name":"Reviewer"}'),
+  ('00000000-0000-0000-0000-000000000604', 'reports@example.com', '{"full_name":"Reports"}'),
+  ('00000000-0000-0000-0000-000000000605', 'reader@example.com', '{"full_name":"Reader"}');
+
+update public.profiles
+set role = 'super_admin'
+where id = '00000000-0000-0000-0000-000000000601';
+
+update public.profiles
+set role = 'content_admin'
+where id = '00000000-0000-0000-0000-000000000602';
+
+update public.profiles
+set role = 'certificate_reviewer'
+where id = '00000000-0000-0000-0000-000000000603';
+
+update public.profiles
+set role = 'report_viewer'
+where id = '00000000-0000-0000-0000-000000000604';
+
+insert into public.series (id, slug, title, status, published_at)
+values ('00000000-0000-0000-0000-000000000611', 'admin-series', 'เรื่องสำหรับผู้ดูแล', 'published', now());
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000605', true);
+
+select is_empty(
+  $$select id from public.profiles where id <> auth.uid()$$,
+  'regular authenticated user cannot list administrator profiles'
+);
+
+select throws_ok(
+  $$insert into public.series (slug, title) values ('reader-write', 'not allowed')$$,
+  '42501', null, 'regular authenticated user cannot write content'
+);
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000602', true);
+
+select lives_ok(
+  $$insert into public.series (slug, title) values ('content-write', 'allowed')$$,
+  'content admin can create content'
+);
+
+select ok(
+  public.has_admin_permission('manage_content'),
+  'content admin can manage content'
+);
+
+select ok(
+  not public.has_admin_permission('view_reports'),
+  'content admin cannot view reports'
+);
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000603', true);
+
+select ok(
+  public.has_admin_permission('review_certificates'),
+  'certificate reviewer can review certificates'
+);
+
+select ok(
+  not public.has_admin_permission('manage_content'),
+  'certificate reviewer cannot manage content'
+);
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000604', true);
+
+select ok(
+  public.has_admin_permission('view_reports'),
+  'report viewer can view reports'
+);
+
+select is_empty(
+  $$select id from public.audit_logs$$,
+  'report viewer cannot read audit logs'
+);
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000601', true);
+
+select ok(
+  public.has_admin_permission('manage_admins'),
+  'super admin can manage administrators'
+);
+
+select * from finish();
+rollback;

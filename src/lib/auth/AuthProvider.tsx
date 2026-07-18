@@ -1,0 +1,133 @@
+import type { Session, User } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import type { Database } from '../content/database.types';
+import type { ProfileRow } from '../content/types';
+import {
+  AuthContext,
+  type AuthContextValue,
+  type AuthStatus,
+} from './authContext';
+
+function createAuthClient() {
+  const url = import.meta.env.VITE_SUPABASE_URL;
+  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+  if (!url || !anonKey) {
+    return null;
+  }
+
+  return createClient<Database>(url, anonKey);
+}
+
+const authClient = createAuthClient();
+
+async function getProfile(user: User): Promise<ProfileRow | null> {
+  if (!authClient) {
+    return null;
+  }
+
+  const { data, error } = await authClient
+    .from('profiles')
+    .select()
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<AuthStatus>(
+    authClient ? 'loading' : 'unconfigured',
+  );
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<ProfileRow | null>(null);
+
+  useEffect(() => {
+    if (!authClient) {
+      return;
+    }
+
+    let active = true;
+    const applySession = async (session: Session | null) => {
+      const nextUser = session?.user ?? null;
+      if (!active) {
+        return;
+      }
+
+      setUser(nextUser);
+      setProfile(null);
+      if (!nextUser) {
+        setStatus('ready');
+        return;
+      }
+
+      try {
+        const nextProfile = await getProfile(nextUser);
+        if (active) {
+          setProfile(nextProfile);
+        }
+      } catch {
+        if (active) {
+          setProfile(null);
+        }
+      } finally {
+        if (active) {
+          setStatus('ready');
+        }
+      }
+    };
+
+    void authClient.auth
+      .getSession()
+      .then(({ data }) => applySession(data.session));
+    const { data: subscription } = authClient.auth.onAuthStateChange(
+      (_event, session) => {
+        void applySession(session);
+      },
+    );
+
+    return () => {
+      active = false;
+      subscription.subscription.unsubscribe();
+    };
+  }, []);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      status,
+      user,
+      profile,
+      async signInWithGoogle() {
+        if (!authClient) {
+          throw new Error('ยังไม่ได้ตั้งค่า Supabase Auth');
+        }
+
+        const { error } = await authClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.href },
+        });
+        if (error) {
+          throw error;
+        }
+      },
+      async signOut() {
+        if (!authClient) {
+          return;
+        }
+
+        const { error } = await authClient.auth.signOut();
+        if (error) {
+          throw error;
+        }
+      },
+    }),
+    [profile, status, user],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}

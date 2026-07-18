@@ -3,8 +3,10 @@ import type {
   EpisodeRatingRow,
   EpisodePageRow,
   EpisodeRow,
+  AuditLogRow,
   ReaderSessionRow,
   ReadingEventRow,
+  ProfileRow,
   SeriesRow,
 } from './types';
 
@@ -19,6 +21,18 @@ type UpdateRow<Row> = Partial<InsertRow<Row>>;
 export type Database = {
   public: {
     Tables: {
+      profiles: {
+        Row: ProfileRow;
+        Insert: InsertRow<ProfileRow>;
+        Update: UpdateRow<ProfileRow>;
+        Relationships: [];
+      };
+      audit_logs: {
+        Row: AuditLogRow;
+        Insert: InsertRow<AuditLogRow>;
+        Update: never;
+        Relationships: [];
+      };
       series: {
         Row: SeriesRow;
         Insert: InsertRow<SeriesRow>;
@@ -134,6 +148,7 @@ export type Database = {
     };
     Enums: {
       content_status: ContentStatus;
+      admin_role: Exclude<ProfileRow['role'], null>;
     };
     CompositeTypes: Record<string, never>;
   };
