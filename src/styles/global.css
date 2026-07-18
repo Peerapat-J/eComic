@@ -1539,6 +1539,54 @@ select {
   place-items: center;
 }
 
+.reader-flip-page {
+  display: grid;
+  min-width: min(100%, 72rem);
+  perspective: 1800px;
+  transform-style: preserve-3d;
+  animation: reader-page-flip 360ms ease-out both;
+}
+
+.reader-flip-page--left-to-right {
+  transform-origin: left center;
+}
+
+.reader-flip-page--right-to-left {
+  transform-origin: right center;
+  animation-name: reader-page-flip-rtl;
+}
+
+@keyframes reader-page-flip {
+  from {
+    opacity: 0.25;
+    transform: rotateY(-70deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotateY(0);
+  }
+}
+
+@keyframes reader-page-flip-rtl {
+  from {
+    opacity: 0.25;
+    transform: rotateY(70deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-flip-page,
+  .reader-flip-page--right-to-left {
+    animation: none;
+  }
+}
+
 .comic-page {
   max-width: calc(100% / var(--reader-zoom, 1));
   margin: 0;

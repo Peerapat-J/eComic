@@ -91,7 +91,7 @@ export type ReaderSessionRow = {
   active_seconds: number;
   max_page_number: number;
   completed_at: string | null;
-  reading_mode: 'page' | 'scroll' | 'slide';
+  reading_mode: 'page' | 'scroll' | 'slide' | 'flip';
   device_type: string;
   operating_system: string;
   browser: string;

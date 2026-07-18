@@ -798,7 +798,13 @@ function Reader({
   const PinToggleIcon = isPinActive ? Pin : PinOff;
   const cycleDisplayStyle = () => {
     setMode((current) =>
-      current === 'page' ? 'scroll' : current === 'scroll' ? 'slide' : 'page',
+      current === 'page'
+        ? 'scroll'
+        : current === 'scroll'
+          ? 'slide'
+          : current === 'slide'
+            ? 'flip'
+            : 'page',
     );
   };
   const cycleFit = () => {
@@ -831,7 +837,9 @@ function Reader({
       ? { label: 'Single Page', Icon: FileHeart }
       : mode === 'slide'
         ? { label: 'Horizontal Slide', Icon: SquareSplitHorizontal }
-        : { label: 'Long Strip', Icon: SquareSplitVertical };
+        : mode === 'flip'
+          ? { label: 'Page Flip', Icon: BookOpen }
+          : { label: 'Long Strip', Icon: SquareSplitVertical };
   const fitControl =
     fit === 'no-limit'
       ? { label: 'No Limit', Icon: Ban }
@@ -935,7 +943,16 @@ function Reader({
             </div>
           ) : (
             <section className="reader-stage" style={readerZoomStyle(zoom)}>
-              <ComicPageImage page={currentPage} />
+              <div
+                className={
+                  mode === 'flip'
+                    ? `reader-flip-page reader-flip-page--${readingDirection}`
+                    : undefined
+                }
+                key={currentPage?.id}
+              >
+                <ComicPageImage page={currentPage} />
+              </div>
             </section>
           )}
         </section>
@@ -1387,6 +1404,7 @@ function PageLayoutSettings({
             ['page', 'Single Page'],
             ['scroll', 'Long Strip'],
             ['slide', 'Horizontal Slide'],
+            ['flip', 'Page Flip'],
           ]}
           value={mode}
           onChange={(value) => onSelectMode(value as ReaderMode)}

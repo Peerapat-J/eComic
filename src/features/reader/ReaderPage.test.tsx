@@ -168,6 +168,11 @@ describe('ReaderPage', () => {
     fireEvent.click(
       within(settingsDialog).getByRole('button', { name: 'Page Layout' }),
     );
+    fireEvent.click(
+      within(settingsDialog).getByRole('button', { name: 'Page Flip' }),
+    );
+    expect(screen.getByRole('main')).toHaveClass('reader-page--flip');
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
     expect(
       within(settingsDialog).getByRole('button', { name: 'Normal' }),
     ).toHaveAttribute('aria-pressed', 'true');

@@ -5,7 +5,7 @@ import type { Database } from '../../lib/content/database.types';
 const visitorStorageKey = 'ecomic.anonymous-visitor-id';
 const ratingStorageKey = 'ecomic.episode-ratings';
 
-export type ReadingMode = 'page' | 'scroll' | 'slide';
+export type ReadingMode = 'page' | 'scroll' | 'slide' | 'flip';
 
 export type ReaderEnvironment = {
   deviceType: 'desktop' | 'mobile' | 'tablet';
