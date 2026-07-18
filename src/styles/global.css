@@ -95,6 +95,37 @@ select {
   display: block;
 }
 
+.audit-table td {
+  vertical-align: top;
+}
+
+.audit-table details {
+  min-width: 12rem;
+}
+
+.audit-table summary {
+  color: #52c9c0;
+  cursor: pointer;
+}
+
+.audit-details {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.audit-details pre {
+  max-width: 24rem;
+  max-height: 16rem;
+  overflow: auto;
+  padding: 0.65rem;
+  color: #d4d1ca;
+  background: #08090b;
+  font-size: 0.7rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .admin-table td span {
   margin-top: 0.2rem;
   color: #989da8;

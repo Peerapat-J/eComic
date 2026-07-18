@@ -4,6 +4,7 @@ import { ReaderPage } from '../features/reader/ReaderPage';
 import { ContentManagerPage } from '../features/admin/ContentManagerPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { AdminManagementPage } from '../features/admin/AdminManagementPage';
+import { AuditLogPage } from '../features/admin/AuditLogPage';
 import {
   AccessDeniedPage,
   AdminPage,
@@ -50,6 +51,14 @@ export default function App() {
         element={
           <RequirePermission permission="manage_admins">
             <AdminManagementPage />
+          </RequirePermission>
+        }
+      />
+      <Route
+        path="/admin/audit-log"
+        element={
+          <RequirePermission permission="view_audit_log">
+            <AuditLogPage />
           </RequirePermission>
         }
       />

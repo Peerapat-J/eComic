@@ -115,6 +115,7 @@ export function AdminPage() {
     hasPermission(role, 'view_audit_log') && [
       'Audit log',
       'ติดตามการแก้ไขข้อมูลสำคัญ',
+      '/admin/audit-log',
     ],
   ].filter(Boolean) as [string, string, string?][];
 

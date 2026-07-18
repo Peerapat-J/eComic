@@ -6,6 +6,9 @@ import type { AdminRepository } from './AdminRepository';
 import { AdminManagementPage } from './AdminManagementPage';
 
 const repository: AdminRepository = {
+  async listAuditLogs() {
+    return [];
+  },
   async listProfiles() {
     return [
       {

@@ -1,0 +1,108 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { AuditLogRow } from '../../lib/content/types';
+import { createAdminRepository, type AdminRepository } from './AdminRepository';
+
+const actionLabels: Record<AuditLogRow['action'], string> = {
+  insert: 'สร้าง',
+  update: 'แก้ไข',
+  delete: 'ลบ',
+};
+
+export function AuditLogPage({ repository }: { repository?: AdminRepository }) {
+  const defaultRepository = useRef<AdminRepository | null>(null);
+  const adminRepository =
+    repository ?? (defaultRepository.current ??= createAdminRepository());
+  const [logs, setLogs] = useState<AuditLogRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    let current = true;
+    void adminRepository
+      .listAuditLogs()
+      .then((data) => current && setLogs(data))
+      .catch(
+        (error) =>
+          current &&
+          setMessage(
+            error instanceof Error ? error.message : 'โหลด Audit log ไม่สำเร็จ',
+          ),
+      )
+      .finally(() => current && setLoading(false));
+    return () => {
+      current = false;
+    };
+  }, [adminRepository]);
+
+  return (
+    <main className="admin-list-page">
+      <header className="admin-list-page__header">
+        <div>
+          <p className="admin-eyebrow">Super Admin</p>
+          <h1>Audit log</h1>
+          <p>ตรวจสอบว่าใครเปลี่ยนข้อมูลสำคัญ เมื่อไร และเปลี่ยนอะไร</p>
+        </div>
+        <Link className="secondary-button" to="/admin">
+          กลับศูนย์ควบคุม
+        </Link>
+      </header>
+      {message && (
+        <p className="admin-list-page__message" role="alert">
+          {message}
+        </p>
+      )}
+      {loading ? (
+        <p>กำลังโหลดประวัติ…</p>
+      ) : logs.length === 0 ? (
+        <p className="admin-list-page__message">ยังไม่มีประวัติการแก้ไข</p>
+      ) : (
+        <div className="admin-table-wrap">
+          <table className="admin-table audit-table">
+            <thead>
+              <tr>
+                <th>เวลา</th>
+                <th>การกระทำ</th>
+                <th>ข้อมูล</th>
+                <th>ผู้ดำเนินการ</th>
+                <th>รายละเอียด</th>
+              </tr>
+            </thead>
+            <tbody>
+              {logs.map((log) => (
+                <tr key={log.id}>
+                  <td>{new Date(log.created_at).toLocaleString('th-TH')}</td>
+                  <td>{actionLabels[log.action]}</td>
+                  <td>
+                    <strong>{log.entity_type}</strong>
+                    <span>{log.entity_id}</span>
+                  </td>
+                  <td>{log.actor_id ?? 'ระบบ'}</td>
+                  <td>
+                    <details>
+                      <summary>ดูข้อมูลก่อน/หลัง</summary>
+                      <div className="audit-details">
+                        <section>
+                          <strong>ก่อนแก้ไข</strong>
+                          <pre>
+                            {JSON.stringify(log.before_data, null, 2) ?? '—'}
+                          </pre>
+                        </section>
+                        <section>
+                          <strong>หลังแก้ไข</strong>
+                          <pre>
+                            {JSON.stringify(log.after_data, null, 2) ?? '—'}
+                          </pre>
+                        </section>
+                      </div>
+                    </details>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </main>
+  );
+}
