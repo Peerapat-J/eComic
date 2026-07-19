@@ -117,6 +117,30 @@ type ReaderThemePalettes = Record<ReaderTheme, ReaderPalette>;
 
 const modeStorageKey = 'ecomic.reader-mode';
 const themeStorageKey = 'ecomic.reader-theme';
+const mobileReaderMediaQuery = '(max-width: 700px)';
+
+function useMobileReaderViewport() {
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    () =>
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia(mobileReaderMediaQuery).matches,
+  );
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') {
+      return;
+    }
+
+    const mediaQuery = window.matchMedia(mobileReaderMediaQuery);
+    const updateViewport = () => setIsMobileViewport(mediaQuery.matches);
+    updateViewport();
+    mediaQuery.addEventListener('change', updateViewport);
+
+    return () => mediaQuery.removeEventListener('change', updateViewport);
+  }, []);
+
+  return isMobileViewport;
+}
 
 const readerThemeDefaults: ReaderThemePalettes = {
   default: {
@@ -592,14 +616,20 @@ function Reader({
   analyticsRepository: ReaderAnalyticsRepository;
 }) {
   const navigate = useNavigate();
+  const isMobileViewport = useMobileReaderViewport();
   const readerRootRef = useRef<HTMLElement>(null);
   const slideRef = useRef<HTMLDivElement>(null);
   const scrollPageRefs = useRef<Array<HTMLDivElement | null>>([]);
   const touchStartX = useRef<number | null>(null);
+  const previousScrollY = useRef(0);
+  const mobilePanelCloseButtonRef = useRef<HTMLButtonElement>(null);
+  const mobilePanelTriggerRef = useRef<HTMLElement | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   const [zoom, setZoom] = useState(100);
   const [isHeaderHidden, setIsHeaderHidden] = useState(false);
-  const [isPanelOpen, setIsPanelOpen] = useState(true);
+  const [isPanelOpen, setIsPanelOpen] = useState(() => !isMobileViewport);
+  const [isCompactControlsVisible, setIsCompactControlsVisible] =
+    useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isSettingsDialogOpen, setIsSettingsDialogOpen] = useState(false);
   const [settingsTab, setSettingsTab] =
@@ -642,7 +672,14 @@ function Reader({
   useEffect(() => {
     setPageIndex(0);
     setOpenReaderMenu(null);
+    setIsCompactControlsVisible(true);
   }, [episode.id]);
+
+  useEffect(() => {
+    setIsPanelOpen(!isMobileViewport);
+    setIsCompactControlsVisible(true);
+    setOpenReaderMenu(null);
+  }, [isMobileViewport]);
 
   useEffect(() => {
     window.localStorage.setItem(modeStorageKey, mode);
@@ -662,7 +699,9 @@ function Reader({
   }, []);
 
   useEffect(() => {
-    if (!isSettingsDialogOpen) {
+    const shouldLockDocument =
+      isSettingsDialogOpen || (isMobileViewport && isPanelOpen);
+    if (!shouldLockDocument) {
       return;
     }
 
@@ -675,7 +714,58 @@ function Reader({
       document.body.style.overflow = bodyOverflow;
       document.documentElement.style.overflow = documentOverflow;
     };
-  }, [isSettingsDialogOpen]);
+  }, [isMobileViewport, isPanelOpen, isSettingsDialogOpen]);
+
+  useEffect(() => {
+    if (!isMobileViewport || !isPanelOpen) {
+      return;
+    }
+
+    mobilePanelCloseButtonRef.current?.focus();
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') {
+        return;
+      }
+
+      setOpenReaderMenu(null);
+      setIsPanelOpen(false);
+      setIsCompactControlsVisible(true);
+    };
+    window.addEventListener('keydown', onEscape);
+
+    return () => {
+      window.removeEventListener('keydown', onEscape);
+      mobilePanelTriggerRef.current?.focus();
+      mobilePanelTriggerRef.current = null;
+    };
+  }, [isMobileViewport, isPanelOpen]);
+
+  useEffect(() => {
+    if (!isMobileViewport || isPanelOpen) {
+      return;
+    }
+
+    previousScrollY.current = Math.max(0, window.scrollY);
+    const updateCompactControls = () => {
+      const nextScrollY = Math.max(0, window.scrollY);
+      const scrollDelta = nextScrollY - previousScrollY.current;
+
+      if (nextScrollY <= 16) {
+        setIsCompactControlsVisible(true);
+      } else if (scrollDelta > 8) {
+        setIsCompactControlsVisible(false);
+      } else if (scrollDelta < -8) {
+        setIsCompactControlsVisible(true);
+      }
+
+      previousScrollY.current = nextScrollY;
+    };
+
+    window.addEventListener('scroll', updateCompactControls, {
+      passive: true,
+    });
+    return () => window.removeEventListener('scroll', updateCompactControls);
+  }, [isMobileViewport, isPanelOpen]);
 
   useEffect(() => {
     if (!currentPage || mode === 'scroll') {
@@ -755,7 +845,11 @@ function Reader({
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (isSettingsDialogOpen || openReaderMenu !== null) {
+      if (
+        isSettingsDialogOpen ||
+        openReaderMenu !== null ||
+        (isMobileViewport && isPanelOpen)
+      ) {
         return;
       }
 
@@ -773,7 +867,30 @@ function Reader({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isSettingsDialogOpen, openReaderMenu, pageCount, pageOffsetForDirection]);
+  }, [
+    isMobileViewport,
+    isPanelOpen,
+    isSettingsDialogOpen,
+    openReaderMenu,
+    pageCount,
+    pageOffsetForDirection,
+  ]);
+
+  const closeReaderPanel = () => {
+    setOpenReaderMenu(null);
+    setIsPanelOpen(false);
+    setIsCompactControlsVisible(true);
+  };
+
+  const openMobilePanel = (
+    trigger: HTMLElement,
+    menu: Exclude<ReaderMenuName, null> | null = null,
+  ) => {
+    mobilePanelTriggerRef.current = trigger;
+    setOpenReaderMenu(menu);
+    setIsPanelOpen(true);
+    setIsCompactControlsVisible(true);
+  };
 
   const movePage = (offset: number) => {
     setPageIndex((current) =>
@@ -785,6 +902,11 @@ function Reader({
     setPageIndex(clampPageIndex(nextPageIndex, pageCount));
     setOpenReaderMenu(null);
 
+    if (isMobileViewport) {
+      setIsPanelOpen(false);
+      setIsCompactControlsVisible(true);
+    }
+
     if (mode === 'scroll') {
       scrollPageRefs.current[nextPageIndex]?.scrollIntoView({
         behavior: 'smooth',
@@ -795,11 +917,19 @@ function Reader({
 
   const selectEpisode = (nextEpisode: ComicEpisode) => {
     setOpenReaderMenu(null);
+    if (isMobileViewport) {
+      setIsPanelOpen(false);
+      setIsCompactControlsVisible(true);
+    }
     navigate(`/series/${series.slug}/episodes/${nextEpisode.slug}`);
   };
 
   const onTouchStart = (event: TouchEvent<HTMLElement>) => {
-    if (isSettingsDialogOpen || openReaderMenu !== null) {
+    if (
+      isSettingsDialogOpen ||
+      openReaderMenu !== null ||
+      (isMobileViewport && isPanelOpen)
+    ) {
       return;
     }
 
@@ -807,7 +937,11 @@ function Reader({
   };
 
   const onTouchEnd = (event: TouchEvent<HTMLElement>) => {
-    if (isSettingsDialogOpen || openReaderMenu !== null) {
+    if (
+      isSettingsDialogOpen ||
+      openReaderMenu !== null ||
+      (isMobileViewport && isPanelOpen)
+    ) {
       touchStartX.current = null;
       return;
     }
@@ -933,7 +1067,15 @@ function Reader({
       onTouchEnd={onTouchEnd}
     >
       <div className={layoutClassName}>
-        <section className="reader-canvas">
+        <section
+          className="reader-canvas"
+          aria-label="Comic pages"
+          onClick={() => {
+            if (isMobileViewport && !isPanelOpen) {
+              setIsCompactControlsVisible(true);
+            }
+          }}
+        >
           {!pageCount ? (
             <section className="reader-empty">
               <h2>กำลังเตรียมหน้าการ์ตูน</h2>
@@ -1002,7 +1144,54 @@ function Reader({
           )}
         </section>
 
-        {!isPanelOpen && (
+        {isMobileViewport && !isPanelOpen && (
+          <header
+            className={
+              isCompactControlsVisible
+                ? 'reader-compact-header'
+                : 'reader-compact-header reader-compact-header--hidden'
+            }
+            aria-label="Reader quick controls"
+          >
+            <span className="reader-compact-eyebrow">ECOMIC READER</span>
+            <Link className="reader-compact-series" to="/">
+              {series.title}
+            </Link>
+            <strong className="reader-compact-episode">
+              Chapter {episode.episode_number}
+            </strong>
+            <div className="reader-compact-controls">
+              <button
+                type="button"
+                aria-label="Open chapter selector"
+                onClick={(event) =>
+                  openMobilePanel(event.currentTarget, 'chapter')
+                }
+              >
+                Ch. {episode.episode_number}
+              </button>
+              <button
+                type="button"
+                aria-label="Open page selector"
+                onClick={(event) =>
+                  openMobilePanel(event.currentTarget, 'page')
+                }
+              >
+                Pg. {currentPage?.page_number ?? '—'} / {pageCount}
+              </button>
+              <button
+                type="button"
+                aria-label="Open reader menu"
+                onClick={(event) => openMobilePanel(event.currentTarget)}
+              >
+                <span>Menu</span>
+                <ChevronLeft aria-hidden="true" />
+              </button>
+            </div>
+          </header>
+        )}
+
+        {!isPanelOpen && !isMobileViewport && (
           <button
             className="reader-panel-reveal"
             type="button"
@@ -1013,8 +1202,21 @@ function Reader({
           </button>
         )}
 
+        {isMobileViewport && isPanelOpen && (
+          <div
+            className="reader-panel-backdrop"
+            aria-hidden="true"
+            onClick={closeReaderPanel}
+          />
+        )}
+
         {isPanelOpen && (
-          <aside className="reader-panel" aria-label="Reader panel">
+          <aside
+            className="reader-panel"
+            aria-label="Reader panel"
+            role={isMobileViewport ? 'dialog' : undefined}
+            aria-modal={isMobileViewport || undefined}
+          >
             <header
               className={
                 isHeaderHidden
@@ -1023,10 +1225,11 @@ function Reader({
               }
             >
               <button
+                ref={isMobileViewport ? mobilePanelCloseButtonRef : undefined}
                 className="reader-icon-button reader-close-button"
                 type="button"
                 aria-label="Close reader panel"
-                onClick={() => setIsPanelOpen(false)}
+                onClick={closeReaderPanel}
               >
                 <X aria-hidden="true" />
               </button>

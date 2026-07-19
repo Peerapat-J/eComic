@@ -24,6 +24,22 @@ const analyticsRepository: ReaderAnalyticsRepository = {
 };
 const requestFullscreen = vi.fn(async () => undefined);
 
+function mockReaderViewport(matchesMobile: boolean) {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(max-width: 700px)' && matchesMobile,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}
+
 const repository: ContentRepository = {
   async listPublishedSeries() {
     return [
@@ -115,6 +131,7 @@ const multiEpisodeRepository: ContentRepository = {
 describe('ReaderPage', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    mockReaderViewport(false);
     ratingSummary = { averageRating: 0, ratingCount: 0 };
     requestFullscreen.mockClear();
     Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', {
@@ -298,6 +315,73 @@ describe('ReaderPage', () => {
     await screen.findByRole('heading', { name: 'Chapter 2' });
     expect(screen.getByRole('button', { name: 'ตอนก่อนหน้า' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'ตอนถัดไป' })).toBeDisabled();
+  });
+
+  it('uses compact controls and a dismissible drawer on mobile', async () => {
+    mockReaderViewport(true);
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/series/energy-school-mission/episodes/why-is-the-air-conditioner-still-28',
+        ]}
+      >
+        <Routes>
+          <Route
+            path="/series/:seriesSlug/episodes/:episodeSlug"
+            element={
+              <ReaderPage
+                repository={repository}
+                analyticsRepository={analyticsRepository}
+              />
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const quickControls = await screen.findByRole('banner', {
+      name: 'Reader quick controls',
+    });
+    expect(quickControls).toHaveTextContent('Ch. 1');
+    expect(quickControls).toHaveTextContent('Pg. 1 / 2');
+    expect(
+      screen.queryByRole('dialog', { name: 'Reader panel' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open reader menu' }));
+    expect(
+      screen.getByRole('dialog', { name: 'Reader panel' }),
+    ).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(
+      screen.getByRole('button', { name: 'Close reader panel' }),
+    ).toHaveFocus();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await screen.findByRole('banner', { name: 'Reader quick controls' });
+    expect(document.body.style.overflow).toBe('');
+
+    Object.defineProperty(window, 'scrollY', {
+      configurable: true,
+      value: 80,
+    });
+    fireEvent.scroll(window);
+    expect(
+      screen.getByRole('banner', { name: 'Reader quick controls' }),
+    ).toHaveClass('reader-compact-header--hidden');
+    fireEvent.click(screen.getByRole('region', { name: 'Comic pages' }));
+    expect(
+      screen.getByRole('banner', { name: 'Reader quick controls' }),
+    ).not.toHaveClass('reader-compact-header--hidden');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open page selector' }));
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
+    fireEvent.click(screen.getByRole('option', { name: '2' }));
+    await screen.findByRole('banner', { name: 'Reader quick controls' });
+    expect(
+      screen.getByRole('button', { name: 'Open page selector' }),
+    ).toHaveTextContent('Pg. 2 / 2');
+    expect(document.body.style.overflow).toBe('');
   });
 
   it('marks the final long-strip page complete at the bottom of the document', async () => {

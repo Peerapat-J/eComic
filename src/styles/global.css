@@ -1111,6 +1111,11 @@ select {
   outline: none;
 }
 
+.reader-compact-header,
+.reader-panel-backdrop {
+  display: none;
+}
+
 .reader-selector-row {
   display: grid;
   grid-template-columns: 1.6rem minmax(0, 1fr) 1.6rem;
@@ -1702,10 +1707,23 @@ select {
   }
 }
 
+@keyframes reader-panel-enter-mobile {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reader-flip-page,
-  .reader-flip-page--right-to-left {
+  .reader-flip-page--right-to-left,
+  .reader-panel,
+  .reader-compact-header {
     animation: none;
+    transition: none;
   }
 }
 
@@ -1912,12 +1930,139 @@ select {
   }
 
   .reader-panel {
-    position: static;
-    order: -1;
-    min-height: 0;
-    max-height: none;
+    position: fixed;
+    z-index: 6;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(90vw, 26rem);
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    border-left: 1px solid var(--reader-border);
+    box-shadow: -1rem 0 2.8rem rgb(0 0 0 / 42%);
+    overscroll-behavior: contain;
+    animation: reader-panel-enter-mobile 180ms ease-out;
+  }
+
+  .reader-panel-backdrop {
+    position: fixed;
+    z-index: 5;
+    inset: 0;
+    display: block;
+    background: color-mix(in srgb, var(--reader-overlay) 68%, transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .reader-compact-header {
+    position: fixed;
+    z-index: 4;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.15rem 0.75rem;
+    align-items: center;
+    padding: max(0.55rem, env(safe-area-inset-top)) 0.75rem 0.65rem;
+    color: var(--reader-text);
+    background: color-mix(in srgb, var(--reader-panel) 94%, transparent);
     border-bottom: 1px solid var(--reader-border);
-    border-left: 0;
+    box-shadow: 0 0.55rem 1.25rem rgb(0 0 0 / 28%);
+    backdrop-filter: blur(12px);
+    transition:
+      opacity 160ms ease,
+      transform 160ms ease;
+  }
+
+  .reader-compact-header--hidden {
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-110%);
+  }
+
+  .reader-compact-eyebrow {
+    grid-column: 1 / -1;
+    color: var(--reader-accent);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .reader-compact-series {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--reader-text);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .reader-compact-episode {
+    color: var(--reader-muted);
+    font-size: 0.7rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .reader-compact-controls {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 0.85fr 1.15fr 1fr;
+    gap: 0.4rem;
+    margin-top: 0.35rem;
+  }
+
+  .reader-compact-controls button {
+    display: flex;
+    min-width: 0;
+    min-height: 2.75rem;
+    gap: 0.25rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem 0.55rem;
+    overflow: hidden;
+    color: var(--reader-text);
+    background: var(--reader-control);
+    border: 1px solid var(--reader-border);
+    border-radius: 0.3rem;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .reader-compact-controls button:hover,
+  .reader-compact-controls button:focus-visible,
+  .reader-compact-controls button:active {
+    background: var(--reader-control-hover);
+    border-color: var(--reader-muted);
+    outline: none;
+  }
+
+  .reader-compact-controls svg {
+    width: 0.9rem;
+    height: 0.9rem;
+    flex: 0 0 auto;
+  }
+
+  .reader-panel button,
+  .reader-navigation button {
+    min-height: 2.75rem;
+  }
+
+  .reader-selector-row {
+    grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  }
+
+  .reader-rating-stars button,
+  .reader-setting-row,
+  .reader-zoom-control button {
+    min-height: 2.75rem !important;
   }
 
   .reader-panel-header,
