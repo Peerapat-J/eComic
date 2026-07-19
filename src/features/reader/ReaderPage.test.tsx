@@ -212,6 +212,16 @@ describe('ReaderPage', () => {
     expect(
       screen.getByRole('button', { name: 'Rate 4 stars' }),
     ).toHaveAttribute('aria-pressed', 'true');
+    [1, 2, 3, 4].forEach((value) => {
+      expect(
+        screen.getByRole('button', {
+          name: `Rate ${value} star${value === 1 ? '' : 's'}`,
+        }),
+      ).toHaveClass('is-selected');
+    });
+    expect(
+      screen.getByRole('button', { name: 'Rate 5 stars' }),
+    ).not.toHaveClass('is-selected');
     await waitFor(() => {
       expect(screen.getByText('4.0 / 5 · 1 rating')).toBeInTheDocument();
     });

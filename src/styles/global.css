@@ -1288,6 +1288,21 @@ select {
 
 .reader-rating-stars button.is-selected {
   color: var(--reader-accent);
+  background: color-mix(
+    in srgb,
+    var(--reader-accent) 18%,
+    var(--reader-control)
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--reader-accent) 70%,
+    var(--reader-border)
+  );
+}
+
+.reader-rating-stars button.is-selected svg {
+  fill: currentcolor;
+  stroke: currentcolor;
 }
 
 .reader-rating-stars svg {
@@ -1335,6 +1350,18 @@ select {
   color: var(--reader-selected-text);
   background: var(--reader-selected);
   border-color: var(--reader-selected);
+}
+
+.reader-rating-stars button.is-selected:hover,
+.reader-rating-stars button.is-selected:focus-visible,
+.reader-rating-stars button.is-selected:active {
+  color: var(--reader-accent);
+  background: color-mix(
+    in srgb,
+    var(--reader-accent) 24%,
+    var(--reader-control-hover)
+  );
+  border-color: var(--reader-accent);
 }
 
 .reader-setting-row {
