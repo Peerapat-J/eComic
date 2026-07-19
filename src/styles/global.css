@@ -1988,8 +1988,8 @@ select {
     right: 0;
     left: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.15rem 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
     align-items: center;
     padding: max(0.55rem, env(safe-area-inset-top)) 0.75rem 0.65rem;
     color: var(--reader-text);
@@ -2009,8 +2009,7 @@ select {
   }
 
   .reader-compact-eyebrow {
-    grid-column: 1 / -1;
-    color: var(--reader-accent);
+    color: var(--reader-muted);
     font-size: 0.62rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -2019,7 +2018,7 @@ select {
   .reader-compact-series {
     min-width: 0;
     overflow: hidden;
-    color: var(--reader-text);
+    color: var(--reader-accent);
     font-size: 0.82rem;
     font-weight: 600;
     text-decoration: none;
@@ -2028,9 +2027,9 @@ select {
   }
 
   .reader-compact-episode {
-    color: var(--reader-muted);
-    font-size: 0.7rem;
-    font-weight: 500;
+    color: var(--reader-text);
+    font-size: 0.78rem;
+    font-weight: 600;
     white-space: nowrap;
   }
 
