@@ -115,6 +115,11 @@ function SeriesLaunch({
   episodes: ComicEpisode[];
   seriesNumber: number;
 }) {
+  const coverImagePath =
+    series.cover_image_path ??
+    episodes.find((episode) => episode.cover_image_path)?.cover_image_path ??
+    null;
+
   return (
     <div className="series-launch">
       <section
@@ -122,8 +127,8 @@ function SeriesLaunch({
         aria-labelledby={`series-title-${series.id}`}
       >
         <div className="cover-frame">
-          {series.cover_image_path ? (
-            <img src={series.cover_image_path} alt={`ปก ${series.title}`} />
+          {coverImagePath ? (
+            <img src={coverImagePath} alt={`ปก ${series.title}`} />
           ) : (
             <div className="cover-empty" aria-hidden="true" />
           )}

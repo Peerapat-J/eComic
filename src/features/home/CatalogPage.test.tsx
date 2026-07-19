@@ -90,6 +90,32 @@ describe('CatalogPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('uses the first available episode cover when the series has no cover', async () => {
+    render(
+      <MemoryRouter>
+        <CatalogPage
+          repository={{
+            ...repository,
+            async listPublishedSeries() {
+              return [
+                {
+                  ...(await repository.listPublishedSeries())[0]!,
+                  cover_image_path: null,
+                },
+              ];
+            },
+          }}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('img', {
+        name: 'ปก ห้องเรียนประหยัดพลังงาน',
+      }),
+    ).toHaveAttribute('src', '/cover.png');
+  });
+
   it('shows every published series instead of only the first one', async () => {
     render(
       <MemoryRouter>
