@@ -422,6 +422,37 @@ describe('ReaderPage', () => {
       '1',
     );
 
+    const pageContainers = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-reader-page-index]'),
+    );
+    pageContainers.forEach((page, index) => {
+      const top = (index - 1) * 800 - 100;
+      page.getBoundingClientRect = vi.fn(() => ({
+        bottom: top + 800,
+        height: 800,
+        left: 0,
+        right: 600,
+        top,
+        width: 600,
+        x: 0,
+        y: top,
+        toJSON: () => ({}),
+      }));
+    });
+    fireEvent.load(screen.getByRole('img', { name: 'หน้าที่ 1' }));
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent('1');
+
+    Object.defineProperty(window, 'scrollY', {
+      configurable: true,
+      value: 120,
+    });
+    fireEvent.load(screen.getByRole('img', { name: 'หน้าที่ 2' }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent(
+        '2',
+      );
+    });
+
     Object.defineProperty(window, 'scrollY', {
       configurable: true,
       value: 1232,

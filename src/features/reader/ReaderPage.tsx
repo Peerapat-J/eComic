@@ -630,6 +630,7 @@ function Reader({
   const [isPanelOpen, setIsPanelOpen] = useState(() => !isMobileViewport);
   const [isCompactControlsVisible, setIsCompactControlsVisible] =
     useState(true);
+  const [pageLayoutVersion, setPageLayoutVersion] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isSettingsDialogOpen, setIsSettingsDialogOpen] = useState(false);
   const [settingsTab, setSettingsTab] =
@@ -812,21 +813,24 @@ function Reader({
         viewportHeight,
         scrollHeight,
       );
-      const index = getScrollPageIndex(
-        scrollPageRefs.current.flatMap((page, pageIndex) => {
-          if (!page) return [];
-          const bounds = page.getBoundingClientRect();
-          return [
-            {
-              index: pageIndex,
-              top: bounds.top,
-              bottom: bounds.bottom,
-            },
-          ];
-        }),
-        viewportHeight,
-        atDocumentEnd,
-      );
+      const index =
+        scrollTop <= 2
+          ? 0
+          : getScrollPageIndex(
+              scrollPageRefs.current.flatMap((page, pageIndex) => {
+                if (!page) return [];
+                const bounds = page.getBoundingClientRect();
+                return [
+                  {
+                    index: pageIndex,
+                    top: bounds.top,
+                    bottom: bounds.bottom,
+                  },
+                ];
+              }),
+              viewportHeight,
+              atDocumentEnd,
+            );
 
       setPageIndex((current) =>
         current === index ? current : clampPageIndex(index, pageCount),
@@ -841,7 +845,7 @@ function Reader({
       window.removeEventListener('scroll', updateScrollPage);
       window.removeEventListener('resize', updateScrollPage);
     };
-  }, [mode, pageCount]);
+  }, [mode, pageCount, pageLayoutVersion]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -1091,7 +1095,13 @@ function Reader({
                   }}
                   data-reader-page-index={index}
                 >
-                  <ComicPageImage page={page} lazy />
+                  <ComicPageImage
+                    page={page}
+                    lazy
+                    onLoad={() =>
+                      setPageLayoutVersion((current) => current + 1)
+                    }
+                  />
                 </div>
               ))}
             </div>
@@ -1532,9 +1542,11 @@ function Reader({
 function ComicPageImage({
   page,
   lazy = false,
+  onLoad,
 }: {
   page: ComicEpisodePage | undefined;
   lazy?: boolean;
+  onLoad?: () => void;
 }) {
   const [failed, setFailed] = useState(false);
 
@@ -1570,6 +1582,7 @@ function ComicPageImage({
         loading={lazy ? 'lazy' : 'eager'}
         decoding="async"
         onError={() => setFailed(true)}
+        onLoad={onLoad}
       />
     </figure>
   );
