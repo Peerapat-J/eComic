@@ -55,3 +55,39 @@ final result: passed
 ### Findings
 
 No actionable P0, P1, or P2 visual findings at the inspected desktop state.
+
+---
+
+# Design QA — Mobile reader wireframe
+
+- Design source: [eComic Mobile Reader wireframe](https://www.figma.com/design/cObtH8iWtc1x3MdrRUY25D) (`2:2`)
+- Implementation route: `#/series/energy-saving-classroom/episodes/energy-school-mission-chapter-1`
+- Mobile viewport: `390 × 844`
+- Desktop viewport: `1440 × 900`
+
+## Visual comparison
+
+- Compact mobile controls match the approved hierarchy: reader label, accented series title, chapter, and three 44px-or-larger controls.
+- The mobile settings surface opens as a right-side 90% drawer with a dimmed backdrop; comic artwork remains the real Supabase content rather than wireframe placeholders.
+- Selected rating stars use a solid accent fill and tinted control surface; unselected stars remain outlined.
+- Desktop retains the existing sticky right-hand reader panel without adopting the mobile overlay.
+- Reader color themes continue to drive all surfaces; comparison screenshots used the Default theme from the wireframe.
+
+## Interaction checks
+
+- Drawer opens from Chapter, Page, and Menu controls.
+- X, Escape, and backdrop close the drawer; document scrolling is locked while it is open.
+- Compact controls hide on downward scroll, return on upward scroll, and return when the comic canvas is tapped.
+- Long-strip page tracking starts at `1 / 4`, recalculates after image layout completes, and reaches `4 / 4` at the document end.
+- Mobile and desktop controls remain keyboard accessible, with focus moved to the drawer close button when opened.
+
+## Automated checks
+
+- `npm test -- --run`: 15 files, 42 tests passed.
+- `npm run lint`: passed.
+- `npm run type-check`: passed.
+- `npm run build`: passed.
+
+## Final result
+
+passed
