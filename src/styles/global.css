@@ -1,6 +1,31 @@
 :root {
-  color: #ece9e3;
-  background: #0b0c0f;
+  --app-bg: #0b0b0b;
+  --app-canvas: #000;
+  --app-panel: #121318;
+  --app-control: #303030;
+  --app-control-hover: #3a3a3a;
+  --app-border: #3f3f3f;
+  --app-border-subtle: color-mix(in srgb, var(--app-border) 70%, transparent);
+  --app-text: #ece9e3;
+  --app-text-strong: #f4f2ed;
+  --app-muted: #aaa69e;
+  --app-accent: #e27459;
+  --app-selected: #464a52;
+  --app-selected-text: #ece9e3;
+  --app-overlay: #05070b;
+  --app-danger: #e59a91;
+  --app-danger-text: #ffd2cd;
+  --app-danger-surface: #392125;
+  --app-radius-control: 0.25rem;
+  --app-control-height: 2.5rem;
+  --app-content-width: 76rem;
+  --app-admin-width: 90rem;
+  --app-page-gutter: clamp(1rem, 4vw, 4.75rem);
+  --app-display-size: clamp(2rem, 5vw, 3.8rem);
+  --app-display-tracking: -0.06em;
+
+  color: var(--app-text);
+  background: var(--app-bg);
   font-family: Inter, 'Noto Sans Thai', Sarabun, Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizelegibility;
@@ -14,7 +39,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background: #0b0c0f;
+  background: var(--app-bg);
 }
 
 button,
@@ -22,6 +47,198 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: var(--app-selected-text);
+  background: var(--app-selected);
+}
+
+.app-shell {
+  min-height: 100vh;
+  color: var(--app-text);
+  background: var(--app-bg);
+}
+
+.app-page {
+  width: min(100%, var(--app-content-width));
+  padding: 2rem var(--app-page-gutter) 4rem;
+  margin: 0 auto;
+}
+
+.app-page--wide {
+  width: min(100%, var(--app-admin-width));
+}
+
+.app-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.app-page-header h1 {
+  margin: 0.4rem 0;
+  color: var(--app-text-strong);
+  font-size: var(--app-display-size);
+  letter-spacing: var(--app-display-tracking);
+  line-height: 1;
+}
+
+.app-page-header p:not(.app-eyebrow) {
+  margin: 0;
+  color: var(--app-muted);
+  line-height: 1.65;
+}
+
+.app-eyebrow {
+  margin: 0;
+  color: var(--app-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.app-panel {
+  color: var(--app-text);
+  background: var(--app-panel);
+  border: 1px solid var(--app-border);
+}
+
+.app-control {
+  width: 100%;
+  min-height: var(--app-control-height);
+  padding: 0.55rem 0.7rem;
+  color: var(--app-text);
+  background: var(--app-control);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-control);
+}
+
+.app-control:hover:not(:disabled) {
+  background: var(--app-control-hover);
+}
+
+.app-control:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.app-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--app-control-height);
+  padding: 0.55rem 0.8rem;
+  color: var(--app-text);
+  background: var(--app-control);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-control);
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.app-button:hover:not(:disabled),
+.app-button:focus-visible {
+  background: var(--app-control-hover);
+  border-color: var(--app-muted);
+}
+
+.app-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.app-button--primary {
+  color: var(--app-bg);
+  background: var(--app-accent);
+  border-color: var(--app-accent);
+}
+
+.app-button--primary:hover:not(:disabled),
+.app-button--primary:focus-visible {
+  color: var(--app-bg);
+  background: color-mix(in srgb, var(--app-accent) 84%, white);
+  border-color: color-mix(in srgb, var(--app-accent) 84%, white);
+}
+
+.app-button--danger {
+  color: var(--app-danger-text);
+  background: transparent;
+  border-color: var(--app-danger);
+}
+
+.app-button--danger:hover:not(:disabled),
+.app-button--danger:focus-visible {
+  background: var(--app-danger-surface);
+  border-color: var(--app-danger);
+}
+
+.app-status {
+  padding: 0.8rem;
+  color: var(--app-muted);
+  background: var(--app-panel);
+  border: 1px solid var(--app-border);
+}
+
+.app-status--error {
+  color: var(--app-danger-text);
+  border-color: var(--app-danger);
+}
+
+.app-table-wrap {
+  overflow-x: auto;
+  background: var(--app-panel);
+  border: 1px solid var(--app-border);
+}
+
+.app-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.app-table th,
+.app-table td {
+  padding: 0.8rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.app-table th {
+  color: var(--app-accent);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.app-dialog {
+  color: var(--app-text);
+  background: var(--app-panel);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-control);
 }
 
 .access-page,
@@ -902,18 +1119,18 @@ select {
 }
 
 .reader-page {
-  --reader-bg: #0b0b0b;
-  --reader-canvas: #000;
-  --reader-panel: #121318;
-  --reader-control: #303030;
-  --reader-control-hover: #3a3a3a;
-  --reader-border: #3f3f3f;
-  --reader-text: #ece9e3;
-  --reader-muted: #aaa69e;
-  --reader-accent: #e27459;
-  --reader-selected: #464a52;
-  --reader-selected-text: #ece9e3;
-  --reader-overlay: #05070b;
+  --reader-bg: var(--app-bg);
+  --reader-canvas: var(--app-canvas);
+  --reader-panel: var(--app-panel);
+  --reader-control: var(--app-control);
+  --reader-control-hover: var(--app-control-hover);
+  --reader-border: var(--app-border);
+  --reader-text: var(--app-text);
+  --reader-muted: var(--app-muted);
+  --reader-accent: var(--app-accent);
+  --reader-selected: var(--app-selected);
+  --reader-selected-text: var(--app-selected-text);
+  --reader-overlay: var(--app-overlay);
 
   min-height: 100vh;
   background: var(--reader-bg);
