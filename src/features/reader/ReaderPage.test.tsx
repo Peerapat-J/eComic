@@ -71,6 +71,19 @@ const repository: ContentRepository = {
   },
 };
 
+const longStripRepository: ContentRepository = {
+  ...repository,
+  async listPublishedEpisodePages() {
+    return Array.from({ length: 4 }, (_, index) => ({
+      id: `page-${index + 1}`,
+      episode_id: 'air-28',
+      image_path: `/page-${index + 1}.png`,
+      alt_text: `หน้าที่ ${index + 1}`,
+      page_number: index + 1,
+    }));
+  },
+};
+
 const multiEpisodeRepository: ContentRepository = {
   ...repository,
   async listPublishedEpisodes() {
@@ -115,6 +128,22 @@ describe('ReaderPage', () => {
     Object.defineProperty(document, 'fullscreenElement', {
       configurable: true,
       value: null,
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: 768,
+    });
+    Object.defineProperty(window, 'scrollY', {
+      configurable: true,
+      value: 0,
+    });
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      value: 2000,
+    });
+    Object.defineProperty(document.body, 'scrollHeight', {
+      configurable: true,
+      value: 2000,
     });
   });
 
@@ -269,5 +298,53 @@ describe('ReaderPage', () => {
     await screen.findByRole('heading', { name: 'Chapter 2' });
     expect(screen.getByRole('button', { name: 'ตอนก่อนหน้า' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'ตอนถัดไป' })).toBeDisabled();
+  });
+
+  it('marks the final long-strip page complete at the bottom of the document', async () => {
+    window.localStorage.setItem('ecomic.reader-mode', 'scroll');
+    render(
+      <MemoryRouter
+        initialEntries={[
+          '/series/energy-school-mission/episodes/why-is-the-air-conditioner-still-28',
+        ]}
+      >
+        <Routes>
+          <Route
+            path="/series/:seriesSlug/episodes/:episodeSlug"
+            element={
+              <ReaderPage
+                repository={longStripRepository}
+                analyticsRepository={analyticsRepository}
+              />
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { name: 'Chapter 1' });
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuenow',
+      '1',
+    );
+
+    Object.defineProperty(window, 'scrollY', {
+      configurable: true,
+      value: 1232,
+    });
+    fireEvent.scroll(window);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Page' })).toHaveTextContent(
+        '4',
+      );
+      expect(screen.getByRole('progressbar')).toHaveAttribute(
+        'aria-valuenow',
+        '4',
+      );
+    });
+    expect(screen.getByRole('progressbar').firstElementChild).toHaveStyle(
+      'width: 100%',
+    );
   });
 });

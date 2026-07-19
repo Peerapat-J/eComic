@@ -50,7 +50,13 @@ import {
   useReadingAnalytics,
   type ReaderAnalyticsRepository,
 } from './readerAnalytics';
-import { clampPageIndex, isReaderMode, type ReaderMode } from './readerState';
+import {
+  clampPageIndex,
+  getScrollPageIndex,
+  isDocumentScrollEnd,
+  isReaderMode,
+  type ReaderMode,
+} from './readerState';
 
 type ReaderState =
   | { status: 'loading' }
@@ -699,37 +705,52 @@ function Reader({
   }, [mode, slidePosition]);
 
   useEffect(() => {
-    if (mode !== 'scroll' || !('IntersectionObserver' in window)) {
+    if (mode !== 'scroll' || !pageCount) {
       return;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const mostVisiblePage = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort(
-            (left, right) => right.intersectionRatio - left.intersectionRatio,
-          )[0];
-        const index = Number(
-          mostVisiblePage?.target.getAttribute('data-reader-page-index'),
-        );
+    const updateScrollPage = () => {
+      const documentElement = document.documentElement;
+      const viewportHeight = window.innerHeight || documentElement.clientHeight;
+      const scrollTop = window.scrollY || documentElement.scrollTop;
+      const scrollHeight = Math.max(
+        documentElement.scrollHeight,
+        document.body.scrollHeight,
+      );
+      const atDocumentEnd = isDocumentScrollEnd(
+        scrollTop,
+        viewportHeight,
+        scrollHeight,
+      );
+      const index = getScrollPageIndex(
+        scrollPageRefs.current.flatMap((page, pageIndex) => {
+          if (!page) return [];
+          const bounds = page.getBoundingClientRect();
+          return [
+            {
+              index: pageIndex,
+              top: bounds.top,
+              bottom: bounds.bottom,
+            },
+          ];
+        }),
+        viewportHeight,
+        atDocumentEnd,
+      );
 
-        if (Number.isInteger(index)) {
-          setPageIndex((current) =>
-            current === index ? current : clampPageIndex(index, pageCount),
-          );
-        }
-      },
-      { threshold: [0.5, 0.75] },
-    );
+      setPageIndex((current) =>
+        current === index ? current : clampPageIndex(index, pageCount),
+      );
+    };
 
-    scrollPageRefs.current.forEach((page) => {
-      if (page) {
-        observer.observe(page);
-      }
-    });
+    updateScrollPage();
+    window.addEventListener('scroll', updateScrollPage, { passive: true });
+    window.addEventListener('resize', updateScrollPage);
 
-    return () => observer.disconnect();
+    return () => {
+      window.removeEventListener('scroll', updateScrollPage);
+      window.removeEventListener('resize', updateScrollPage);
+    };
   }, [mode, pageCount]);
 
   useEffect(() => {
