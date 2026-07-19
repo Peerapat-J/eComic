@@ -289,23 +289,24 @@ export function ContentManagerPage({
   };
 
   return (
-    <main className="content-manager">
-      <header className="content-manager__header">
+    <main className="content-manager app-shell">
+      <header className="content-manager__header app-page-header">
         <div>
-          <p className="admin-eyebrow">Content Admin</p>
+          <p className="admin-eyebrow app-eyebrow">Content Admin</p>
           <h1>จัดการตอนการ์ตูน</h1>
           <p>บันทึก draft, ตรวจตัวอย่าง และเผยแพร่เมื่อพร้อม</p>
         </div>
-        <Link className="secondary-button" to="/admin">
+        <Link className="secondary-button app-button" to="/admin">
           กลับศูนย์ควบคุม
         </Link>
       </header>
 
       <div className="content-manager__layout">
-        <aside className="episode-library">
+        <aside className="episode-library app-panel">
           <label>
             เรื่องการ์ตูน
             <select
+              className="app-control"
               disabled={series.length === 0}
               value={editor.seriesId}
               onChange={(event) => {
@@ -337,8 +338,8 @@ export function ContentManagerPage({
               <button
                 className={
                   selectedSeries.status === 'published'
-                    ? 'secondary-button'
-                    : 'primary-button'
+                    ? 'secondary-button app-button'
+                    : 'primary-button app-button app-button--primary'
                 }
                 disabled={seriesBusy}
                 onClick={() => void toggleSeriesStatus()}
@@ -396,7 +397,7 @@ export function ContentManagerPage({
                 />
               </label>
               <button
-                className="primary-button"
+                className="primary-button app-button app-button--primary"
                 onClick={() => void createSeries()}
                 type="button"
               >
@@ -405,7 +406,7 @@ export function ContentManagerPage({
             </section>
           ) : (
             <button
-              className="secondary-button"
+              className="secondary-button app-button"
               onClick={() => setShowSeriesForm(true)}
               type="button"
             >
@@ -413,7 +414,7 @@ export function ContentManagerPage({
             </button>
           )}
           <button
-            className="primary-button"
+            className="primary-button app-button app-button--primary"
             disabled={!editor.seriesId}
             onClick={() => {
               setEditor(blankEditor(editor.seriesId));
@@ -443,11 +444,14 @@ export function ContentManagerPage({
           </div>
         </aside>
 
-        <section className="episode-editor" aria-label="ตัวแก้ไขตอนการ์ตูน">
+        <section
+          className="episode-editor app-panel"
+          aria-label="ตัวแก้ไขตอนการ์ตูน"
+        >
           <div className="episode-editor__actions">
             <span>{editor.id ? 'กำลังแก้ไขตอน' : 'ตอนใหม่'}</span>
             <button
-              className="secondary-button"
+              className="secondary-button app-button"
               onClick={() => setPreview((value) => !value)}
               type="button"
             >
@@ -455,7 +459,7 @@ export function ContentManagerPage({
             </button>
             {editor.id && (
               <button
-                className="danger-button"
+                className="danger-button app-button app-button--danger"
                 onClick={() => void deleteEpisode()}
                 type="button"
               >
@@ -488,6 +492,7 @@ export function ContentManagerPage({
             <label>
               ชื่อตอน
               <input
+                className="app-control"
                 value={editor.title}
                 onChange={(event) => update('title', event.target.value)}
               />
@@ -495,6 +500,7 @@ export function ContentManagerPage({
             <label>
               Slug
               <input
+                className="app-control"
                 value={editor.slug}
                 onChange={(event) => update('slug', event.target.value)}
               />
@@ -502,6 +508,7 @@ export function ContentManagerPage({
             <label>
               ลำดับตอน
               <input
+                className="app-control"
                 min="1"
                 type="number"
                 value={editor.episodeNumber}
@@ -513,6 +520,7 @@ export function ContentManagerPage({
             <label>
               ลำดับแสดง
               <input
+                className="app-control"
                 min="0"
                 type="number"
                 value={editor.displayOrder}
@@ -524,6 +532,7 @@ export function ContentManagerPage({
             <label>
               สถานะ
               <select
+                className="app-control"
                 value={editor.status}
                 onChange={(event) =>
                   update('status', event.target.value as Editor['status'])
@@ -536,6 +545,7 @@ export function ContentManagerPage({
             <label>
               คำอธิบาย
               <textarea
+                className="app-control"
                 rows={3}
                 value={editor.description}
                 onChange={(event) => update('description', event.target.value)}
@@ -566,7 +576,7 @@ export function ContentManagerPage({
           </label>
           <div className="page-editor__header">
             <h2>หน้าการ์ตูน</h2>
-            <label className="primary-button">
+            <label className="primary-button app-button app-button--primary">
               เพิ่มภาพ
               <input
                 accept=".jpg,.jpeg,.png,.webp,.gif,.avif"
@@ -668,7 +678,7 @@ export function ContentManagerPage({
             </section>
           )}
           <button
-            className="primary-button"
+            className="primary-button app-button app-button--primary"
             onClick={() => void save()}
             type="button"
           >

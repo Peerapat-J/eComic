@@ -91,14 +91,14 @@ export function DashboardPage({
   }, [state]);
 
   return (
-    <main className="dashboard-page">
-      <header className="dashboard-page__header">
+    <main className="dashboard-page app-shell">
+      <header className="dashboard-page__header app-page-header">
         <div>
-          <p className="admin-eyebrow">Project Dashboard</p>
+          <p className="admin-eyebrow app-eyebrow">Project Dashboard</p>
           <h1>สรุปผลการอ่าน</h1>
           <p>ข้อมูลไม่ระบุตัวตนจากตอนการ์ตูนที่เผยแพร่แล้ว</p>
         </div>
-        <Link className="secondary-button" to="/admin">
+        <Link className="secondary-button app-button" to="/admin">
           กลับศูนย์ควบคุม
         </Link>
       </header>
@@ -106,6 +106,7 @@ export function DashboardPage({
       <label className="dashboard-filter">
         กรองตามเรื่องการ์ตูน
         <select
+          className="app-control"
           value={seriesId ?? ''}
           onChange={(event) => setSeriesId(event.target.value || null)}
         >
@@ -142,21 +143,27 @@ export function DashboardPage({
       </section>
 
       {state.status === 'loading' && (
-        <p className="dashboard-status">กำลังโหลดสถิติ…</p>
+        <p className="dashboard-status app-status">กำลังโหลดสถิติ…</p>
       )}
       {state.status === 'error' && (
-        <p className="dashboard-status dashboard-status--error" role="alert">
+        <p
+          className="dashboard-status dashboard-status--error app-status app-status--error"
+          role="alert"
+        >
           {state.message}
         </p>
       )}
       {state.status === 'ready' && !state.metrics.length && (
-        <p className="dashboard-status">
+        <p className="dashboard-status app-status">
           ยังไม่มีตอนที่เผยแพร่หรือสถิติการอ่าน
         </p>
       )}
       {state.status === 'ready' && state.metrics.length > 0 && (
-        <section className="dashboard-table-wrap" aria-label="สถิติแยกตามตอน">
-          <table className="dashboard-table">
+        <section
+          className="dashboard-table-wrap app-table-wrap"
+          aria-label="สถิติแยกตามตอน"
+        >
+          <table className="dashboard-table app-table">
             <thead>
               <tr>
                 <th>เรื่อง / ตอน</th>
@@ -169,17 +176,23 @@ export function DashboardPage({
             <tbody>
               {state.metrics.map((metric) => (
                 <tr key={metric.episode_id}>
-                  <td>
+                  <td data-label="เรื่อง / ตอน">
                     <strong>{metric.series_title}</strong>
                     <span>
                       EP. {String(metric.episode_number).padStart(2, '0')} ·{' '}
                       {metric.episode_title}
                     </span>
                   </td>
-                  <td>{metric.read_sessions.toLocaleString('th-TH')}</td>
-                  <td>{metric.completed_sessions.toLocaleString('th-TH')}</td>
-                  <td>{formatMinutes(metric.average_active_seconds)}</td>
-                  <td>
+                  <td data-label="เริ่มอ่าน">
+                    {metric.read_sessions.toLocaleString('th-TH')}
+                  </td>
+                  <td data-label="อ่านจบ">
+                    {metric.completed_sessions.toLocaleString('th-TH')}
+                  </td>
+                  <td data-label="เวลาเฉลี่ย">
+                    {formatMinutes(metric.average_active_seconds)}
+                  </td>
+                  <td data-label="คะแนน">
                     {metric.rating_count
                       ? `${metric.average_rating.toFixed(1)} / 5 (${metric.rating_count})`
                       : '-'}
@@ -204,7 +217,7 @@ function Metric({
   detail?: string;
 }) {
   return (
-    <article>
+    <article className="app-panel">
       <span>{label}</span>
       <strong>{value}</strong>
       {detail && <small>{detail}</small>}

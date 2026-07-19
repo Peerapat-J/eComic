@@ -91,3 +91,74 @@ No actionable P0, P1, or P2 visual findings at the inspected desktop state.
 ## Final result
 
 passed
+
+---
+
+# Design QA — Shared application theme
+
+- Date: 2026-07-19
+- Scope: Catalog, authentication/access pages, Admin home, Content Manager,
+  reading dashboard, administrator permissions, and Audit Log.
+- Visual source of truth: the Reader Default theme, captured at desktop and
+  mobile sizes in `/tmp/ecomic-theme-source-reader-default.png` and
+  `/tmp/ecomic-theme-source-reader-mobile.png`.
+- Implementation captures: `/tmp/ecomic-theme-after-catalog-natural.png`,
+  `/tmp/ecomic-theme-after-catalog-mobile.png`,
+  `/tmp/ecomic-theme-after-admin-content-desktop.png`,
+  `/tmp/ecomic-theme-after-admin-content-mobile.png`,
+  `/tmp/ecomic-theme-after-admin-home-mobile.png`,
+  `/tmp/ecomic-theme-after-dashboard-mobile.png`,
+  `/tmp/ecomic-theme-after-users-mobile.png`, and
+  `/tmp/ecomic-theme-after-audit-mobile.png`.
+- Combined comparison evidence:
+  `/tmp/ecomic-theme-reader-admin-comparison.png`,
+  `/tmp/ecomic-theme-reader-admin-mobile-comparison.png`, and
+  `/tmp/ecomic-theme-catalog-before-after.png`.
+
+## Fidelity review
+
+- Typography: the application now shares one Thai-capable font stack, one
+  display-title scale, compact eyebrow styling, and consistent control text.
+  Admin titles remain intentionally larger than Reader control labels so each
+  page keeps its information hierarchy.
+- Spacing and layout: all surfaces use shared page gutters, content widths,
+  control heights, border radii, and panel spacing. Catalog retains its
+  content-first composition while Admin keeps its task-oriented forms and
+  tables.
+- Colors and tokens: the Reader Default near-black canvas, dark gray controls,
+  slate borders, off-white text, muted text, and orange accent now drive the
+  application shell. Admin stays on this fixed default palette in this round
+  and does not follow the Reader's user-selectable theme.
+- Components and states: buttons, form controls, panels, page headers, status
+  messages, table containers, and dangerous actions share central primitives.
+  Existing loading, empty, error, disabled, focus, and selected states remain
+  distinguishable.
+- Responsive behavior: at 390 x 844, Admin headers stack, action buttons become
+  full width where appropriate, the dashboard summary becomes one column, and
+  tabular Admin data becomes labeled cards. Catalog intro content stacks into
+  one column. No horizontal overflow was observed.
+- Accessibility: semantic buttons, links, selects, inputs, labels, headings,
+  tables, details/summary controls, and visible focus outlines are retained.
+  Mobile controls meet or exceed the shared 44px control height.
+- Assets: existing Supabase-backed cover and comic imagery are reused without
+  replacement, synthetic artwork, or CSS illustrations.
+
+## Interaction and runtime checks
+
+- Catalog episode link opens the published Reader route.
+- Audit Log detail rows expand and collapse correctly.
+- Authenticated Admin routes render the expected Super Admin content at
+  desktop and mobile sizes.
+- Browser QA found only pre-existing environment noise: a Chrome extension
+  message-channel error and the existing Supabase warning about multiple
+  GoTrueClient instances. Neither was introduced by the theme changes or
+  affected the verified interactions.
+
+## Findings
+
+No actionable P0, P1, or P2 visual, responsive, interaction, or accessibility
+findings remain in the inspected states. The responsive work was completed
+inside the Admin/Catalog alignment change, so a separate corrective mobile
+commit was not required.
+
+final result: passed

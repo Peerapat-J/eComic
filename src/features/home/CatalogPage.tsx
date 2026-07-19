@@ -74,7 +74,7 @@ export function CatalogPage({ repository }: CatalogPageProps) {
   }, [resolvedRepository]);
 
   return (
-    <main className="catalog-page">
+    <main className="catalog-page app-shell">
       <header className="site-header">
         <a className="wordmark" href="#/" aria-label="eComic หน้าหลัก">
           <span>e</span>Comic
@@ -126,7 +126,7 @@ function SeriesLaunch({
         className="series-intro"
         aria-labelledby={`series-title-${series.id}`}
       >
-        <div className="cover-frame">
+        <div className="cover-frame app-panel">
           {coverImagePath ? (
             <img src={coverImagePath} alt={`ปก ${series.title}`} />
           ) : (
@@ -221,7 +221,7 @@ function EpisodeCard({
 
 function LoadingState() {
   return (
-    <section className="status-panel" aria-live="polite">
+    <section className="status-panel app-status" aria-live="polite">
       <p>กำลังโหลด {pageTitle}</p>
     </section>
   );
@@ -229,7 +229,7 @@ function LoadingState() {
 
 function EmptyState() {
   return (
-    <section className="status-panel">
+    <section className="status-panel app-status">
       <p>ยังไม่มีตอนที่เผยแพร่</p>
       <span>โปรดกลับมาติดตามอีกครั้ง</span>
     </section>
@@ -242,7 +242,10 @@ function EpisodeEmptyState() {
 
 function ErrorState({ message }: { message: string }) {
   return (
-    <section className="status-panel status-panel--error" role="alert">
+    <section
+      className="status-panel status-panel--error app-status app-status--error"
+      role="alert"
+    >
       <p>ยังโหลดเนื้อหาไม่ได้</p>
       <span>{message}</span>
     </section>

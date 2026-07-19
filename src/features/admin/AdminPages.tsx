@@ -14,7 +14,7 @@ export function RequirePermission({
   const location = useLocation();
 
   if (status === 'loading') {
-    return <main className="access-page">กำลังตรวจสอบสิทธิ์…</main>;
+    return <main className="access-page app-shell">กำลังตรวจสอบสิทธิ์…</main>;
   }
 
   if (!hasPermission(profile?.role, permission)) {
@@ -37,12 +37,12 @@ export function LoginPage() {
   }
 
   return (
-    <main className="access-page">
-      <p className="admin-eyebrow">eComic Admin</p>
+    <main className="access-page app-shell">
+      <p className="admin-eyebrow app-eyebrow">eComic Admin</p>
       <h1>เข้าสู่ระบบผู้ดูแล</h1>
       <p>ใช้บัญชี Google ที่ผู้ดูแลระบบกำหนดสิทธิ์ไว้เท่านั้น</p>
       <button
-        className="primary-button"
+        className="primary-button app-button app-button--primary"
         disabled={!configured}
         onClick={() => void signInWithGoogle(destination)}
         type="button"
@@ -59,8 +59,8 @@ export function AccessDeniedPage() {
   const location = useLocation();
 
   return (
-    <main className="access-page">
-      <p className="admin-eyebrow">403</p>
+    <main className="access-page app-shell">
+      <p className="admin-eyebrow app-eyebrow">403</p>
       <h1>คุณไม่มีสิทธิ์เข้าถึงหน้านี้</h1>
       <p>
         {user
@@ -68,19 +68,23 @@ export function AccessDeniedPage() {
           : 'กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแลก่อนใช้งาน'}
       </p>
       <div className="access-actions">
-        <Link className="secondary-button" to="/">
+        <Link className="secondary-button app-button" to="/">
           กลับหน้าแรก
         </Link>
         {user ? (
           <button
-            className="primary-button"
+            className="primary-button app-button app-button--primary"
             onClick={() => void signOut()}
             type="button"
           >
             ออกจากระบบ
           </button>
         ) : (
-          <Link className="primary-button" state={location.state} to="/login">
+          <Link
+            className="primary-button app-button app-button--primary"
+            state={location.state}
+            to="/login"
+          >
             ไปหน้าเข้าสู่ระบบ
           </Link>
         )}
@@ -116,23 +120,27 @@ export function AdminPage() {
   ].filter(Boolean) as [string, string, string?][];
 
   return (
-    <main className="admin-page">
-      <header className="admin-header">
+    <main className="admin-page app-shell">
+      <header className="admin-header app-page-header">
         <div>
-          <p className="admin-eyebrow">eComic Admin</p>
+          <p className="admin-eyebrow app-eyebrow">eComic Admin</p>
           <h1>ศูนย์ควบคุม</h1>
         </div>
         <div className="admin-account">
           <span>{user?.email}</span>
           <strong>{roleName(role)}</strong>
-          <button onClick={() => void signOut()} type="button">
+          <button
+            className="app-button"
+            onClick={() => void signOut()}
+            type="button"
+          >
             ออกจากระบบ
           </button>
         </div>
       </header>
       <section aria-label="เมนูที่ได้รับอนุญาต" className="admin-menu">
         {menu.map(([title, description, path]) => (
-          <article key={title}>
+          <article className="app-panel" key={title}>
             <h2>{title}</h2>
             <p>{description}</p>
             {path && <Link to={path}>เปิดหน้าจัดการ →</Link>}

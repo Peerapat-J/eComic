@@ -63,27 +63,27 @@ export function AdminManagementPage({
   };
 
   return (
-    <main className="admin-list-page">
-      <header className="admin-list-page__header">
+    <main className="admin-list-page app-shell">
+      <header className="admin-list-page__header app-page-header">
         <div>
-          <p className="admin-eyebrow">Super Admin</p>
+          <p className="admin-eyebrow app-eyebrow">Super Admin</p>
           <h1>จัดการผู้ดูแลระบบ</h1>
           <p>กำหนดสิทธิ์ให้บัญชีที่เคยเข้าสู่ระบบด้วย Google แล้ว</p>
         </div>
-        <Link className="secondary-button" to="/admin">
+        <Link className="secondary-button app-button" to="/admin">
           กลับศูนย์ควบคุม
         </Link>
       </header>
       {message && (
-        <p aria-live="polite" className="admin-list-page__message">
+        <p aria-live="polite" className="admin-list-page__message app-status">
           {message}
         </p>
       )}
       {loading ? (
         <p>กำลังโหลดรายชื่อ…</p>
       ) : (
-        <div className="admin-table-wrap">
-          <table className="admin-table">
+        <div className="admin-table-wrap app-table-wrap">
+          <table className="admin-table app-table">
             <thead>
               <tr>
                 <th>ผู้ใช้</th>
@@ -96,14 +96,17 @@ export function AdminManagementPage({
                 const isSelf = profile.id === user?.id;
                 return (
                   <tr key={profile.id}>
-                    <td>
+                    <td data-label="ผู้ใช้">
                       <strong>{profile.display_name ?? 'ยังไม่มีชื่อ'}</strong>
                       <span>{profile.id}</span>
                     </td>
-                    <td>{roleName(profile.role)}</td>
-                    <td>
+                    <td data-label="สิทธิ์ปัจจุบัน">
+                      {roleName(profile.role)}
+                    </td>
+                    <td data-label="กำหนดสิทธิ์">
                       <select
                         aria-label={`สิทธิ์ของ ${profile.display_name ?? profile.id}`}
+                        className="app-control"
                         disabled={isSelf || busyId === profile.id}
                         title={
                           isSelf

@@ -36,29 +36,31 @@ export function AuditLogPage({ repository }: { repository?: AdminRepository }) {
   }, [adminRepository]);
 
   return (
-    <main className="admin-list-page">
-      <header className="admin-list-page__header">
+    <main className="admin-list-page app-shell">
+      <header className="admin-list-page__header app-page-header">
         <div>
-          <p className="admin-eyebrow">Super Admin</p>
+          <p className="admin-eyebrow app-eyebrow">Super Admin</p>
           <h1>Audit log</h1>
           <p>ตรวจสอบว่าใครเปลี่ยนข้อมูลสำคัญ เมื่อไร และเปลี่ยนอะไร</p>
         </div>
-        <Link className="secondary-button" to="/admin">
+        <Link className="secondary-button app-button" to="/admin">
           กลับศูนย์ควบคุม
         </Link>
       </header>
       {message && (
-        <p className="admin-list-page__message" role="alert">
+        <p className="admin-list-page__message app-status" role="alert">
           {message}
         </p>
       )}
       {loading ? (
         <p>กำลังโหลดประวัติ…</p>
       ) : logs.length === 0 ? (
-        <p className="admin-list-page__message">ยังไม่มีประวัติการแก้ไข</p>
+        <p className="admin-list-page__message app-status">
+          ยังไม่มีประวัติการแก้ไข
+        </p>
       ) : (
-        <div className="admin-table-wrap">
-          <table className="admin-table audit-table">
+        <div className="admin-table-wrap app-table-wrap">
+          <table className="admin-table app-table audit-table">
             <thead>
               <tr>
                 <th>เวลา</th>
@@ -71,14 +73,16 @@ export function AuditLogPage({ repository }: { repository?: AdminRepository }) {
             <tbody>
               {logs.map((log) => (
                 <tr key={log.id}>
-                  <td>{new Date(log.created_at).toLocaleString('th-TH')}</td>
-                  <td>{actionLabels[log.action]}</td>
-                  <td>
+                  <td data-label="เวลา">
+                    {new Date(log.created_at).toLocaleString('th-TH')}
+                  </td>
+                  <td data-label="การกระทำ">{actionLabels[log.action]}</td>
+                  <td data-label="ข้อมูล">
                     <strong>{log.entity_type}</strong>
                     <span>{log.entity_id}</span>
                   </td>
-                  <td>{log.actor_id ?? 'ระบบ'}</td>
-                  <td>
+                  <td data-label="ผู้ดำเนินการ">{log.actor_id ?? 'ระบบ'}</td>
+                  <td data-label="รายละเอียด">
                     <details>
                       <summary>ดูข้อมูลก่อน/หลัง</summary>
                       <div className="audit-details">
