@@ -162,3 +162,70 @@ inside the Admin/Catalog alignment change, so a separate corrective mobile
 commit was not required.
 
 final result: passed
+
+---
+
+# Design QA — Analytics dashboard responsive layout
+
+## Source of truth
+
+- Reported broken state: `/var/folders/sk/13qhfl4j5r3g7x5bcn5ttx_c0000gn/T/codex-clipboard-1299807d-f6b2-446c-b712-d71d8edc3aa9.png`
+- Verified implementation: `/private/tmp/ecomic-dashboard-responsive-after-900-viewport.png`
+- Route: `http://127.0.0.1:5174/#/admin/dashboard`
+- Visual state: authenticated dashboard shell with analytics load-error fallback (the new Supabase analytics migrations are not yet available in the connected project)
+
+## Full-view comparison
+
+The reported state overflowed horizontally: at a 900 px viewport the document measured 1,214 px wide. Filter controls, tabs, the error card, and supporting copy were clipped outside the visible page. The corrected 900 px capture fits the document to the viewport with the complete header, filters, tabs, error state, and footer copy visible without page-level horizontal scrolling.
+
+## Focused comparison
+
+The analytics filter surface was the source of the overflow. Its fixed eight-column grid is now responsive:
+
+- 8 columns on wide desktop displays
+- 4 columns on laptop and compact desktop displays
+- 2 columns on small tablets
+- 1 column on phones
+
+Quick date presets wrap on narrow screens. Dashboard tabs and metric switches contain their own overflow instead of widening the document. The focused filter comparison therefore covers the only layout region that exceeded the viewport; no additional image-region crop was needed.
+
+## Responsive verification
+
+| Viewport width | Document overflow | Filter columns |
+| --- | --- | --- |
+| 1,440 px | No | 8 |
+| 1,366 px | No | 8 |
+| 1,200 px | No | 4 |
+| 1,024 px | No | 4 |
+| 900 px | No | 4 |
+| 768 px | No | 4 |
+| 760 px | No | 2 |
+| 640 px | No | 1 |
+| 480 px | No | 1 |
+| 390 px | No | 1 |
+| 320 px | No | 1 |
+
+## Fidelity surfaces
+
+- Fonts: existing application typefaces and hierarchy preserved.
+- Spacing: desktop density preserved; compact displays stack the header and reduce column count without compressing controls below usable sizes.
+- Colors and borders: existing shared analytics theme preserved.
+- Images: no image assets were changed.
+- Copy: labels, dates, tab names, error state, and explanatory copy are unchanged.
+- Tables: analytics session rows switch to labelled cards on phones so populated data will not force page-level horizontal scrolling.
+
+## Comparison history
+
+1. Reproduced the reported state at 900 px and measured 1,214 px of document width.
+2. Traced the excess width to the fixed analytics filter grid and unconstrained navigation/table wrappers.
+3. Added fluid container constraints, responsive column breakpoints, internal navigation scrolling, and mobile session cards.
+4. Rechecked viewport widths from 320 px through 1,440 px; every width matched its document width and browser console output remained clean.
+
+## Findings
+
+- No remaining P0, P1, or P2 responsive-layout findings.
+- Populated chart and session-table visual QA still requires the analytics migrations in the connected Supabase project; responsive chart grids and table markup are covered by the component suite and CSS inspection.
+
+## Result
+
+passed

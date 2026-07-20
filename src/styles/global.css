@@ -533,7 +533,9 @@ summary {
 }
 
 .dashboard-page {
+  width: 100%;
   min-height: 100vh;
+  min-width: 0;
   max-width: 100rem;
   padding: 2rem var(--app-page-gutter) 4rem;
   margin: 0 auto;
@@ -546,6 +548,10 @@ summary {
   gap: 1rem;
   padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--app-border);
+}
+
+.dashboard-page__header > div {
+  min-width: 0;
 }
 
 .dashboard-page__header h1 {
@@ -684,6 +690,9 @@ summary {
   z-index: 8;
   top: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
   gap: 0.85rem;
   padding: 1rem;
   margin-top: 1.25rem;
@@ -698,8 +707,12 @@ summary {
 .analytics-tabs,
 .analytics-metric-switch {
   display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   gap: 0.45rem;
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
   scrollbar-width: thin;
 }
 
@@ -717,6 +730,8 @@ summary {
 
 .analytics-filter-grid {
   display: grid;
+  width: 100%;
+  min-width: 0;
   grid-template-columns: repeat(8, minmax(8.5rem, 1fr));
   gap: 0.65rem;
 }
@@ -744,6 +759,7 @@ summary {
 
 .analytics-bot-filter {
   display: flex;
+  min-width: 0;
   gap: 0.55rem;
   align-items: center;
   color: var(--app-muted);
@@ -757,6 +773,7 @@ summary {
 }
 
 .analytics-advanced-filters {
+  min-width: 0;
   color: var(--app-muted);
   font-size: 0.76rem;
 }
@@ -994,6 +1011,9 @@ summary {
 }
 
 .analytics-session-table-wrap {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   max-height: 44rem;
   overflow: auto;
 }
@@ -1654,6 +1674,35 @@ summary {
   font-size: 0.75rem;
 }
 
+@media (max-width: 1360px) {
+  .analytics-filter-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .analytics-kpis,
+  .analytics-loading {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .dashboard-page__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .dashboard-page__header .app-button {
+    align-self: flex-start;
+  }
+
+  .analytics-main-chart > .analytics-metric-switch,
+  .analytics-chart-with-switch > .analytics-metric-switch {
+    position: static;
+    max-width: none;
+    padding: 0 0 0.55rem;
+  }
+}
+
 @media (max-width: 760px) {
   .admin-header,
   .admin-list-page__header,
@@ -1770,6 +1819,20 @@ summary {
     grid-template-columns: 1fr;
   }
 
+  .analytics-presets,
+  .analytics-metric-switch {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .analytics-presets button {
+    flex: 1 1 6rem;
+  }
+
+  .analytics-metric-switch button {
+    flex: 1 1 5rem;
+  }
+
   .analytics-kpis,
   .analytics-loading {
     grid-template-columns: 1fr;
@@ -1792,6 +1855,7 @@ summary {
 
   .analytics-chart__header {
     min-height: 0;
+    flex-wrap: wrap;
   }
 
   .privacy-page {
@@ -1804,31 +1868,37 @@ summary {
   }
 
   .admin-table-wrap,
-  .dashboard-table-wrap {
+  .dashboard-table-wrap,
+  .analytics-session-table-wrap {
+    max-height: none;
     overflow: visible;
     border: 0;
     background: transparent;
   }
 
   .admin-table,
-  .dashboard-table {
+  .dashboard-table,
+  .analytics-session-table {
     min-width: 0;
     background: transparent;
   }
 
   .admin-table thead,
-  .dashboard-table thead {
+  .dashboard-table thead,
+  .analytics-session-table thead {
     display: none;
   }
 
   .admin-table tbody,
-  .dashboard-table tbody {
+  .dashboard-table tbody,
+  .analytics-session-table tbody {
     display: grid;
     gap: 0.75rem;
   }
 
   .admin-table tr,
-  .dashboard-table tr {
+  .dashboard-table tr,
+  .analytics-session-table tr {
     display: grid;
     padding: 0.35rem 0.85rem;
     background: var(--app-panel);
@@ -1837,7 +1907,8 @@ summary {
   }
 
   .admin-table td,
-  .dashboard-table td {
+  .dashboard-table td,
+  .analytics-session-table td {
     display: grid;
     grid-template-columns: minmax(6.5rem, 0.42fr) minmax(0, 1fr);
     gap: 0.75rem;
@@ -1848,12 +1919,14 @@ summary {
   }
 
   .admin-table td:last-child,
-  .dashboard-table td:last-child {
+  .dashboard-table td:last-child,
+  .analytics-session-table td:last-child {
     border-bottom: 0;
   }
 
   .admin-table td::before,
-  .dashboard-table td::before {
+  .dashboard-table td::before,
+  .analytics-session-table td::before {
     color: var(--app-accent);
     font-size: 0.7rem;
     font-weight: 700;
@@ -1863,11 +1936,13 @@ summary {
   }
 
   .admin-table td > *,
-  .dashboard-table td > * {
+  .dashboard-table td > *,
+  .analytics-session-table td > * {
     min-width: 0;
   }
 
-  .admin-table td span {
+  .admin-table td span,
+  .analytics-session-table td span {
     overflow-wrap: anywhere;
   }
 
