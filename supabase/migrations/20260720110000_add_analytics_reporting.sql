@@ -79,6 +79,22 @@ as $$
       or p_session.source = p_filters ->> 'source'
     )
     and (
+      nullif(p_filters ->> 'path', '') is null
+      or exists (
+        select 1 from public.analytics_page_views
+        where analytics_page_views.session_id = p_session.id
+          and analytics_page_views.path = p_filters ->> 'path'
+      )
+    )
+    and (
+      nullif(p_filters ->> 'readingMode', '') is null
+      or exists (
+        select 1 from public.reader_sessions
+        where reader_sessions.analytics_session_id = p_session.id
+          and reader_sessions.reading_mode = p_filters ->> 'readingMode'
+      )
+    )
+    and (
       nullif(p_filters ->> 'returning', '') is null
       or p_session.is_returning = (p_filters ->> 'returning')::boolean
     )

@@ -4,6 +4,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { AnalyticsChart, type ChartTable } from './AnalyticsChart';
 import { chartColors, sharedChartStyle } from './dashboardChartTheme';
 import {
+  ReadingAnalyticsTab,
+  TechnologyAnalyticsTab,
+  TrafficAnalyticsTab,
+} from './DashboardDetailTabs';
+import {
   createDashboardRepository,
   type AnalyticsBreakdowns,
   type AnalyticsOverview,
@@ -104,6 +109,8 @@ function toRpcFilters(
     operatingSystem: values.operatingSystem,
     browser: values.browser,
     source: values.source,
+    path: values.path,
+    readingMode: values.readingMode,
     returning: values.returning,
     completed: values.completed,
     includeBots: values.includeBots,
@@ -132,6 +139,8 @@ function readFilterValues(searchParams: URLSearchParams) {
     operatingSystem: searchParams.get('os'),
     browser: searchParams.get('browser'),
     source: searchParams.get('source'),
+    path: searchParams.get('path'),
+    readingMode: searchParams.get('mode'),
     returning: booleanFilter('returning'),
     completed: booleanFilter('completed'),
     includeBots: searchParams.get('bots') === 'true',
@@ -386,6 +395,152 @@ export function DashboardPage({
             </select>
           </Filter>
         </div>
+        <details className="analytics-advanced-filters">
+          <summary>ตัวกรองเพิ่มเติม</summary>
+          <div className="analytics-filter-grid">
+            <Filter label="Route">
+              <select
+                className="app-control"
+                value={values.path ?? ''}
+                onChange={(event) => updateParams({ path: event.target.value })}
+              >
+                <option value="">ทุก route</option>
+                {breakdowns?.paths.map((item) => (
+                  <option key={item.name} value={item.name}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </Filter>
+            <Filter label="กลุ่ม Route">
+              <select
+                className="app-control"
+                value={values.routeGroup}
+                onChange={(event) =>
+                  updateParams({ routes: event.target.value })
+                }
+              >
+                <option value="public">Public</option>
+                <option value="admin">Admin</option>
+                <option value="auth">Auth</option>
+                <option value="all">ทั้งหมด</option>
+              </select>
+            </Filter>
+            <Filter label="ระบบปฏิบัติการ">
+              <select
+                className="app-control"
+                value={values.operatingSystem ?? ''}
+                onChange={(event) => updateParams({ os: event.target.value })}
+              >
+                <option value="">ทุกระบบ</option>
+                {breakdowns?.operatingSystems.map((item) => (
+                  <option key={item.name} value={item.name}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </Filter>
+            <Filter label="Browser">
+              <select
+                className="app-control"
+                value={values.browser ?? ''}
+                onChange={(event) =>
+                  updateParams({ browser: event.target.value })
+                }
+              >
+                <option value="">ทุก browser</option>
+                {breakdowns?.browsers.map((item) => (
+                  <option key={item.name} value={item.name}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </Filter>
+            <Filter label="Source">
+              <select
+                className="app-control"
+                value={values.source ?? ''}
+                onChange={(event) =>
+                  updateParams({ source: event.target.value })
+                }
+              >
+                <option value="">ทุกแหล่งที่มา</option>
+                {breakdowns?.referrers.map((item) => (
+                  <option key={item.name} value={item.name}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </Filter>
+            <Filter label="รูปแบบการอ่าน">
+              <select
+                className="app-control"
+                value={values.readingMode ?? ''}
+                onChange={(event) => updateParams({ mode: event.target.value })}
+              >
+                <option value="">ทุกรูปแบบ</option>
+                {breakdowns?.readingModes.map((item) => (
+                  <option key={item.name} value={item.name}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </Filter>
+            <Filter label="ผู้เข้าชม">
+              <select
+                className="app-control"
+                value={
+                  values.returning === null ? '' : String(values.returning)
+                }
+                onChange={(event) =>
+                  updateParams({ returning: event.target.value })
+                }
+              >
+                <option value="">ใหม่และกลับมา</option>
+                <option value="false">ผู้เข้าชมใหม่</option>
+                <option value="true">กลับมาอ่าน</option>
+              </select>
+            </Filter>
+            <Filter label="สถานะการอ่าน">
+              <select
+                className="app-control"
+                value={
+                  values.completed === null ? '' : String(values.completed)
+                }
+                onChange={(event) =>
+                  updateParams({ completed: event.target.value })
+                }
+              >
+                <option value="">ทั้งหมด</option>
+                <option value="true">อ่านจบ</option>
+                <option value="false">ยังไม่จบ</option>
+              </select>
+            </Filter>
+          </div>
+          <button
+            className="analytics-clear-filters"
+            type="button"
+            onClick={() =>
+              updateParams({
+                path: null,
+                routes: null,
+                series: null,
+                episode: null,
+                device: null,
+                country: null,
+                os: null,
+                browser: null,
+                source: null,
+                mode: null,
+                returning: null,
+                completed: null,
+                bots: null,
+              })
+            }
+          >
+            ล้างตัวกรองมิติ
+          </button>
+        </details>
         <label className="analytics-bot-filter">
           <input
             type="checkbox"
@@ -444,15 +599,41 @@ export function DashboardPage({
           onExport={() => dashboardRepository.logExport('png', filters)}
         />
       )}
-      {state.status === 'ready' && values.tab !== 'overview' && (
-        <section className="analytics-coming-soon app-panel">
-          <p className="app-eyebrow">{values.tab}</p>
-          <h2>กำลังเตรียมกราฟหมวดนี้</h2>
-          <p>
-            ข้อมูลและตัวกรองพร้อมแล้ว กราฟเฉพาะหมวดจะถูกเพิ่มใน commit ถัดไป
-          </p>
-        </section>
+      {state.status === 'ready' && values.tab === 'traffic' && (
+        <TrafficAnalyticsTab
+          overview={state.overview}
+          breakdowns={state.breakdowns}
+          onFilter={(key, value) => updateParams({ [key]: value })}
+          onExport={() => dashboardRepository.logExport('png', filters)}
+        />
       )}
+      {state.status === 'ready' && values.tab === 'reading' && (
+        <ReadingAnalyticsTab
+          overview={state.overview}
+          breakdowns={state.breakdowns}
+          onFilter={(key, value) => updateParams({ [key]: value })}
+          onExport={() => dashboardRepository.logExport('png', filters)}
+        />
+      )}
+      {state.status === 'ready' && values.tab === 'technology' && (
+        <TechnologyAnalyticsTab
+          breakdowns={state.breakdowns}
+          onFilter={(key, value) => updateParams({ [key]: value })}
+          onExport={() => dashboardRepository.logExport('png', filters)}
+        />
+      )}
+      {state.status === 'ready' &&
+        !['overview', 'traffic', 'reading', 'technology'].includes(
+          values.tab,
+        ) && (
+          <section className="analytics-coming-soon app-panel">
+            <p className="app-eyebrow">{values.tab}</p>
+            <h2>กำลังเตรียมกราฟหมวดนี้</h2>
+            <p>
+              ข้อมูลและตัวกรองพร้อมแล้ว กราฟเฉพาะหมวดจะถูกเพิ่มใน commit ถัดไป
+            </p>
+          </section>
+        )}
 
       <p className="analytics-disclaimer">
         “ผู้เข้าชม” คือ browser โดยประมาณ

@@ -20,6 +20,8 @@ export type DashboardFilters = {
   operatingSystem: string | null;
   browser: string | null;
   source: string | null;
+  path: string | null;
+  readingMode: string | null;
   returning: boolean | null;
   completed: boolean | null;
   includeBots: boolean;
