@@ -45,6 +45,10 @@ import type {
 } from '../../lib/content/types';
 import { getHomeContentRepository } from '../home/contentSource';
 import {
+  calculateVisibleRatio,
+  useReaderPageEngagement,
+} from '../analytics/siteAnalytics';
+import {
   createReaderAnalyticsRepository,
   useEpisodeRating,
   useReadingAnalytics,
@@ -631,6 +635,7 @@ function Reader({
   const [isCompactControlsVisible, setIsCompactControlsVisible] =
     useState(true);
   const [pageLayoutVersion, setPageLayoutVersion] = useState(0);
+  const [scrollPageVisibleRatio, setScrollPageVisibleRatio] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isSettingsDialogOpen, setIsSettingsDialogOpen] = useState(false);
   const [settingsTab, setSettingsTab] =
@@ -813,24 +818,24 @@ function Reader({
         viewportHeight,
         scrollHeight,
       );
+      const pageBounds = scrollPageRefs.current.flatMap((page, pageIndex) => {
+        if (!page) return [];
+        const bounds = page.getBoundingClientRect();
+        return [
+          { index: pageIndex, top: bounds.top, bottom: bounds.bottom, bounds },
+        ];
+      });
       const index =
         scrollTop <= 2
           ? 0
-          : getScrollPageIndex(
-              scrollPageRefs.current.flatMap((page, pageIndex) => {
-                if (!page) return [];
-                const bounds = page.getBoundingClientRect();
-                return [
-                  {
-                    index: pageIndex,
-                    top: bounds.top,
-                    bottom: bounds.bottom,
-                  },
-                ];
-              }),
-              viewportHeight,
-              atDocumentEnd,
-            );
+          : getScrollPageIndex(pageBounds, viewportHeight, atDocumentEnd);
+
+      const activeBounds = pageBounds.find(
+        (item) => item.index === index,
+      )?.bounds;
+      setScrollPageVisibleRatio(
+        activeBounds ? calculateVisibleRatio(activeBounds, viewportHeight) : 1,
+      );
 
       setPageIndex((current) =>
         current === index ? current : clampPageIndex(index, pageCount),
@@ -1058,6 +1063,13 @@ function Reader({
     pageCount,
     pageNumber: currentPage?.page_number ?? 1,
     mode,
+  });
+  useReaderPageEngagement({
+    episodeId: episode.id,
+    pageId: currentPage?.id,
+    pageNumber: currentPage?.page_number ?? 1,
+    visibleRatio: mode === 'scroll' ? scrollPageVisibleRatio : 1,
+    enabled: Boolean(currentPage),
   });
 
   return (

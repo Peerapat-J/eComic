@@ -1,8 +1,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useRef, useState } from 'react';
 import type { Database } from '../../lib/content/database.types';
+import { getOrCreateAnonymousVisitorId } from '../analytics/anonymousVisitor';
+import { useSiteAnalytics } from '../analytics/siteAnalytics';
 
-const visitorStorageKey = 'ecomic.anonymous-visitor-id';
 const ratingStorageKey = 'ecomic.episode-ratings';
 
 export type ReadingMode = 'page' | 'scroll' | 'slide' | 'flip';
@@ -69,17 +70,6 @@ export function calculateRatingSummary(
     averageRating: Math.round(averageRating * 10) / 10,
     ratingCount: ratings.length,
   };
-}
-
-export function getOrCreateAnonymousVisitorId(): string {
-  const storedVisitorId = window.localStorage.getItem(visitorStorageKey);
-  if (storedVisitorId) {
-    return storedVisitorId;
-  }
-
-  const visitorId = createIdentifier();
-  window.localStorage.setItem(visitorStorageKey, visitorId);
-  return visitorId;
 }
 
 export function detectReaderEnvironment(): ReaderEnvironment {
@@ -162,6 +152,7 @@ export function useReadingAnalytics({
   pageNumber: number;
   mode: ReadingMode;
 }) {
+  const { trackEvent } = useSiteAnalytics();
   const snapshotRef = useRef<ReaderSessionSnapshot | null>(null);
   const activeStartedAtRef = useRef<number | null>(null);
   const activeMillisecondsRef = useRef(0);
@@ -226,6 +217,15 @@ export function useReadingAnalytics({
         sessionEnded = true;
       }
 
+      trackEvent('reading_progress', {
+        episodeId,
+        activeSeconds: nextSnapshot.activeSeconds,
+        maxPageNumber: nextSnapshot.maxPageNumber,
+        completed: nextSnapshot.completed,
+        readingMode: nextSnapshot.mode,
+        lifecycle: event,
+      });
+
       const request =
         event === 'ended'
           ? repository.endSession(nextSnapshot)
@@ -268,7 +268,7 @@ export function useReadingAnalytics({
       snapshotRef.current = null;
       activeStartedAtRef.current = null;
     };
-  }, [episodeId, repository]);
+  }, [episodeId, repository, trackEvent]);
 
   useEffect(() => {
     const snapshot = snapshotRef.current;
@@ -294,6 +294,7 @@ export function useEpisodeRating({
   repository: ReaderAnalyticsRepository;
   episodeId: string;
 }) {
+  const { trackEvent } = useSiteAnalytics();
   const [summary, setSummary] = useState<EpisodeRatingSummary>({
     averageRating: 0,
     ratingCount: 0,
@@ -334,6 +335,7 @@ export function useEpisodeRating({
         visitorId,
         rating: nextRating,
       });
+      trackEvent('rating_submitted', { episodeId, rating: nextRating });
       setSummary(await repository.getRatingSummary(episodeId));
     } catch {
       if (previousRating === null) {
