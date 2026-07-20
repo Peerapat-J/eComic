@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(15);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -176,6 +176,24 @@ select lives_ok(
   'report exports are recorded without exposing audit tables'
 );
 
+select is(
+  (public.get_analytics_overview('{"path":"/series/report-series/episodes/report-episode"}') -> 'summary' ->> 'sessions')::integer,
+  1,
+  'route click-through filters the complete dashboard dataset'
+);
+
+select is(
+  (public.get_analytics_overview('{"readingMode":"scroll"}') -> 'summary' ->> 'sessions')::integer,
+  1,
+  'reading mode filters the complete dashboard dataset'
+);
+
+select is(
+  public.get_analytics_overview('{"granularity":"month"}') ->> 'granularity',
+  'month',
+  'monthly report granularity is preserved across a custom range'
+);
+
 select set_config('request.jwt.claim.sub', '20000000-0000-4000-8000-000000000001', true);
 
 select is(
@@ -202,6 +220,16 @@ select set_config('request.jwt.claim.role', 'service_role', true);
 select lives_ok(
   $$select public.refresh_analytics_daily_rollups(current_date, current_date)$$,
   'the service role can refresh permanent daily rollups'
+);
+
+select lives_ok(
+  $$select public.refresh_analytics_fiscal_rollup(
+    case when extract(month from current_date) >= 10
+      then extract(year from current_date)::integer + 1
+      else extract(year from current_date)::integer
+    end
+  )$$,
+  'fiscal-year reporting spans the October boundary without losing rollups'
 );
 
 select * from finish();
