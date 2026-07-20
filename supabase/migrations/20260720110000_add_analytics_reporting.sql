@@ -443,6 +443,33 @@ begin
       count(*)::bigint as page_views
     from current_views
     group by 1
+  ), current_reader_trend as (
+    select
+      date_trunc(v_granularity, started_at at time zone 'Asia/Bangkok') as bucket,
+      coalesce(round(
+        100.0 * count(*) filter (where completed_at is not null) /
+        nullif(count(*), 0),
+        1
+      ), 0) as completion_rate
+    from current_reader
+    group by 1
+  ), current_rating_trend as (
+    select
+      date_trunc(v_granularity, episode_ratings.updated_at at time zone 'Asia/Bangkok') as bucket,
+      round(avg(episode_ratings.rating)::numeric, 1) as average_rating
+    from public.episode_ratings
+    join public.episodes on episodes.id = episode_ratings.episode_id
+    where episode_ratings.updated_at >= v_from
+      and episode_ratings.updated_at < v_to
+      and (
+        nullif(p_filters ->> 'seriesId', '') is null
+        or episodes.series_id = (p_filters ->> 'seriesId')::uuid
+      )
+      and (
+        nullif(p_filters ->> 'episodeId', '') is null
+        or episodes.id = (p_filters ->> 'episodeId')::uuid
+      )
+    group by 1
   ), comparison_session_trend as (
     select
       date_trunc(v_granularity, started_at at time zone 'Asia/Bangkok') as bucket,
@@ -478,10 +505,14 @@ begin
         'visitors', session_trend.visitors,
         'sessions', session_trend.sessions,
         'pageViews', coalesce(view_trend.page_views, 0),
-        'activeSeconds', session_trend.active_seconds
+        'activeSeconds', session_trend.active_seconds,
+        'completionRate', coalesce(reader_trend.completion_rate, 0),
+        'averageRating', coalesce(rating_trend.average_rating, 0)
       ) order by session_trend.bucket)
       from current_session_trend session_trend
       left join current_view_trend view_trend using (bucket)
+      left join current_reader_trend reader_trend using (bucket)
+      left join current_rating_trend rating_trend using (bucket)
     ), '[]'::jsonb),
     'comparisonTrend', coalesce((
       select jsonb_agg(jsonb_build_object(
