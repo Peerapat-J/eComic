@@ -9,6 +9,10 @@ import {
   TrafficAnalyticsTab,
 } from './DashboardDetailTabs';
 import {
+  ReportsAnalyticsTab,
+  SessionExplorerTab,
+} from './DashboardSessionsReports';
+import {
   createDashboardRepository,
   type AnalyticsBreakdowns,
   type AnalyticsOverview,
@@ -622,10 +626,30 @@ export function DashboardPage({
           onExport={() => dashboardRepository.logExport('png', filters)}
         />
       )}
+      {state.status === 'ready' && values.tab === 'sessions' && (
+        <SessionExplorerTab
+          repository={dashboardRepository}
+          filters={filters}
+        />
+      )}
+      {state.status === 'ready' && values.tab === 'reports' && (
+        <ReportsAnalyticsTab
+          repository={dashboardRepository}
+          filters={filters}
+          overview={state.overview}
+          breakdowns={state.breakdowns}
+          onGranularity={(granularity) => updateParams({ granularity })}
+        />
+      )}
       {state.status === 'ready' &&
-        !['overview', 'traffic', 'reading', 'technology'].includes(
-          values.tab,
-        ) && (
+        ![
+          'overview',
+          'traffic',
+          'reading',
+          'technology',
+          'sessions',
+          'reports',
+        ].includes(values.tab) && (
           <section className="analytics-coming-soon app-panel">
             <p className="app-eyebrow">{values.tab}</p>
             <h2>กำลังเตรียมกราฟหมวดนี้</h2>

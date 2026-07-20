@@ -102,6 +102,9 @@ export function CatalogPage({ repository }: CatalogPageProps) {
           ))}
         </div>
       )}
+      <footer className="catalog-footer">
+        <Link to="/privacy">Privacy Notice และข้อมูล Analytics</Link>
+      </footer>
     </main>
   );
 }

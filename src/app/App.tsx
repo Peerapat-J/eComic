@@ -5,6 +5,7 @@ import { ContentManagerPage } from '../features/admin/ContentManagerPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { AdminManagementPage } from '../features/admin/AdminManagementPage';
 import { AuditLogPage } from '../features/admin/AuditLogPage';
+import { PrivacyPage } from '../features/privacy/PrivacyPage';
 import {
   AccessDeniedPage,
   AdminPage,
@@ -22,6 +23,7 @@ export default function App() {
       />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/access-denied" element={<AccessDeniedPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
       <Route
         path="/admin"
         element={
