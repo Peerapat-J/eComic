@@ -7,6 +7,8 @@ const actionLabels: Record<AuditLogRow['action'], string> = {
   insert: 'สร้าง',
   update: 'แก้ไข',
   delete: 'ลบ',
+  view_sensitive: 'เปิดดูข้อมูลอ่อนไหว',
+  export: 'ส่งออกรายงาน',
 };
 
 export function AuditLogPage({ repository }: { repository?: AdminRepository }) {

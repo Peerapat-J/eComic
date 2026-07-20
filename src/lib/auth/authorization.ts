@@ -12,6 +12,7 @@ export type Permission =
   | 'manage_content'
   | 'review_certificates'
   | 'view_reports'
+  | 'view_sensitive_analytics'
   | 'manage_admins'
   | 'view_audit_log';
 
@@ -21,6 +22,7 @@ const permissionsByRole: Record<AdminRole, readonly Permission[]> = {
     'manage_content',
     'review_certificates',
     'view_reports',
+    'view_sensitive_analytics',
     'manage_admins',
     'view_audit_log',
   ],

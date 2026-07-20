@@ -63,6 +63,7 @@ export type Database = {
           | 'max_page_number'
           | 'completed_at'
           | 'entry_source'
+          | 'analytics_session_id'
           | 'created_at'
           | 'updated_at'
         > &
@@ -77,6 +78,7 @@ export type Database = {
               | 'max_page_number'
               | 'completed_at'
               | 'entry_source'
+              | 'analytics_session_id'
               | 'created_at'
               | 'updated_at'
             >

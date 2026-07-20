@@ -13,7 +13,7 @@ export type ProfileRow = {
 export type AuditLogRow = {
   id: string;
   actor_id: string | null;
-  action: 'insert' | 'update' | 'delete';
+  action: 'insert' | 'update' | 'delete' | 'view_sensitive' | 'export';
   entity_type: string;
   entity_id: string;
   before_data: Record<string, unknown> | null;
@@ -97,6 +97,7 @@ export type ReaderSessionRow = {
   browser: string;
   screen_bucket: string;
   entry_source: string;
+  analytics_session_id: string | null;
   created_at: string;
   updated_at: string;
 };
