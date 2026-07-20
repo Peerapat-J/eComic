@@ -12,6 +12,12 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-supabase': ['@supabase/supabase-js'],
+          'vendor-analytics': [
+            'echarts',
+            'echarts-for-react',
+            'fflate',
+            'topojson-client',
+          ],
         },
       },
     },

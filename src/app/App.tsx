@@ -1,8 +1,8 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { CatalogPage } from '../features/home/CatalogPage';
 import { ReaderPage } from '../features/reader/ReaderPage';
 import { ContentManagerPage } from '../features/admin/ContentManagerPage';
-import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { AdminManagementPage } from '../features/admin/AdminManagementPage';
 import { AuditLogPage } from '../features/admin/AuditLogPage';
 import { PrivacyPage } from '../features/privacy/PrivacyPage';
@@ -12,6 +12,12 @@ import {
   LoginPage,
   RequirePermission,
 } from '../features/admin/AdminPages';
+
+const DashboardPage = lazy(() =>
+  import('../features/dashboard/DashboardPage').then((module) => ({
+    default: module.DashboardPage,
+  })),
+);
 
 export default function App() {
   return (
@@ -44,7 +50,13 @@ export default function App() {
         path="/admin/dashboard"
         element={
           <RequirePermission permission="view_reports">
-            <DashboardPage />
+            <Suspense
+              fallback={
+                <p className="app-status">กำลังโหลด Visual Analytics…</p>
+              }
+            >
+              <DashboardPage />
+            </Suspense>
           </RequirePermission>
         }
       />
