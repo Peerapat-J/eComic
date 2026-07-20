@@ -168,6 +168,7 @@ export function DashboardPage({
     Array<{ id: string; title: string; episode_number: number }>
   >([]);
   const [state, setState] = useState<DashboardState>({ status: 'loading' });
+  const [reloadKey, setReloadKey] = useState(0);
   const [trafficMetric, setTrafficMetric] = useState<TrafficMetric>('sessions');
   const [contentMetric, setContentMetric] = useState<ContentMetric>('sessions');
 
@@ -225,7 +226,7 @@ export function DashboardPage({
     return () => {
       cancelled = true;
     };
-  }, [dashboardRepository, filters]);
+  }, [dashboardRepository, filters, reloadKey]);
 
   const breakdowns = state.status === 'ready' ? state.breakdowns : null;
   function applyPreset(
@@ -581,10 +582,7 @@ export function DashboardPage({
         >
           <strong>โหลด Dashboard ไม่สำเร็จ</strong>
           <span>{state.message}</span>
-          <button
-            type="button"
-            onClick={() => setSearchParams(new URLSearchParams(searchParams))}
-          >
+          <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
             ลองใหม่
           </button>
         </div>
@@ -773,6 +771,7 @@ function OverviewTab({
           <KpiCard
             key={key}
             {...kpi}
+            current={overview.summary[key]}
             comparison={overview.comparison[key]}
             comparisonEnabled={comparisonEnabled}
           />
@@ -809,6 +808,7 @@ function KpiCard({
   detail,
   trend,
   description,
+  current,
   comparison,
   comparisonEnabled,
 }: {
@@ -817,10 +817,10 @@ function KpiCard({
   detail?: string;
   trend: number[];
   description: string;
+  current: number;
   comparison: number;
   comparisonEnabled: boolean;
 }) {
-  const current = trend.reduce((total, item) => total + item, 0);
   const change = percentChange(current, comparison);
   const option: EChartsOption = {
     animation: false,
